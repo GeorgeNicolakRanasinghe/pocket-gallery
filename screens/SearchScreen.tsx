@@ -1,3 +1,4 @@
+
 import {
   View,
   Text,
@@ -6,14 +7,20 @@ import {
   FlatList,
   ActivityIndicator,
   StyleSheet,
-  Alert,
 } from "react-native";
 
 import ArtworkCard from "../components/ArtworkCard";
 import { useArtworkSearch } from "../hooks/useArtworkSearch";
 import { colors, spacing, fontSizes } from "../theme/theme";
+import { Artwork } from "../types/artwork";
 
-export default function SearchScreen() {
+interface Props {
+  onArtworkPress: (artwork: Artwork) => void;
+}
+
+export default function SearchScreen({
+  onArtworkPress,
+}: Props) {
   const {
     query,
     setQuery,
@@ -112,13 +119,7 @@ export default function SearchScreen() {
         renderItem={({ item }) => (
           <ArtworkCard
             artwork={item}
-            onPress={() =>
-              Alert.alert(
-                item.title,
-                item.creators?.[0]?.description ||
-                  "Unknown artist"
-              )
-            }
+            onPress={() => onArtworkPress(item)}
           />
         )}
         ListFooterComponent={
