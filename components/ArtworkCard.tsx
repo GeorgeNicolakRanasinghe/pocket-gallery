@@ -1,0 +1,170 @@
+
+import {
+  View,
+  Text,
+  Pressable,
+  StyleSheet,
+  ActivityIndicator,
+} from "react-native";
+
+import { Image } from "expo-image";
+import { useState, useEffect } from "react";
+
+import { Artwork } from "../types/artwork";
+import { colors, spacing, fontSizes } from "../theme/theme";
+
+interface Props {
+  artwork: Artwork;
+  onPress: () => void;
+}
+
+export default function ArtworkCard({
+  artwork,
+  onPress,
+}: Props) {
+  const artist =
+    artwork.creators?.[0]?.description ||
+    "Unknown artist";
+
+  const title = artwork.title || "Untitled artwork";
+
+  const imageUrl = artwork.images?.web?.url;
+
+  const [loading, setLoading] = useState(true);
+  const [imageError, setImageError] = useState(false);
+
+  useEffect(() => {
+    setLoading(true);
+    setImageError(false);
+  }, [imageUrl]);
+
+  return (
+    <Pressable
+      style={styles.card}
+      onPress={onPress}
+      accessibilityRole="button"
+      accessibilityLabel={`${title}, ${artist}`}
+      accessibilityHint="Opens artwork details"
+    >
+      {imageUrl && !imageError ? (
+        <View style={styles.imageContainer}>
+          <Image
+            source={{ uri: imageUrl }}
+            style={styles.image}
+            contentFit="contain"
+            cachePolicy="memory-disk"
+            transition={200}
+            recyclingKey={String(artwork.id)}
+            accessible={false}
+            onLoadStart={() => setLoading(true)}
+            onLoad={() => setLoading(false)}
+            onError={() => {
+              setLoading(false);
+              setImageError(true);
+            }}
+          />
+
+          {loading && (
+            <View style={styles.loadingOverlay}>
+              <ActivityIndicator
+                size="small"
+                color={colors.text}
+              />
+            </View>
+          )}
+        </View>
+      ) : (
+        <View style={styles.placeholder}>
+          <Text style={styles.placeholderText}>
+            {imageError ? "Image unavailable" : "No image"}
+          </Text>
+        </View>
+      )}
+
+      <View style={styles.information}>
+        <Text style={styles.title}>
+          {title}
+        </Text>
+
+        <Text style={styles.artist}>
+          {artist}
+        </Text>
+
+        <Text style={styles.artist}>
+          {artwork.creation_date || "Date unknown"}
+        </Text>
+      </View>
+    </Pressable>
+  );
+}
+
+const styles = StyleSheet.create({
+  card: {
+    flexDirection: "row",
+    alignItems: "center",
+    backgroundColor: colors.surface,
+    padding: spacing.small,
+    marginBottom: spacing.medium,
+    borderRadius: 10,
+    borderWidth: 1,
+    borderColor: colors.border,
+    minHeight: 120,
+  },
+
+  imageContainer: {
+    width: 100,
+    height: 110,
+    borderRadius: 6,
+    overflow: "hidden",
+    backgroundColor: colors.background,
+  },
+
+  image: {
+    width: "100%",
+    height: "100%",
+  },
+
+  loadingOverlay: {
+    position: "absolute",
+    top: 0,
+    bottom: 0,
+    left: 0,
+    right: 0,
+    justifyContent: "center",
+    alignItems: "center",
+    },
+
+  placeholder: {
+    width: 100,
+    height: 110,
+    justifyContent: "center",
+    alignItems: "center",
+    backgroundColor: colors.border,
+    borderRadius: 6,
+    padding: 5,
+  },
+
+  placeholderText: {
+    fontSize: fontSizes.small,
+    color: colors.text,
+    textAlign: "center",
+  },
+
+  information: {
+    flex: 1,
+    marginLeft: spacing.medium,
+  },
+
+  title: {
+    fontSize: fontSizes.subtitle,
+    fontWeight: "bold",
+    color: colors.text,
+    marginBottom: 6,
+  },
+
+  artist: {
+    fontSize: fontSizes.small,
+    color: colors.secondaryText,
+    marginBottom: 4,
+  },
+});
