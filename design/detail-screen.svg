@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="390" height="844" viewBox="0 0 390 844">
+  <rect width="390" height="844" rx="24" fill="#FAF8F3"/>
+
+  <g font-family="Arial">
+    <text x="20" y="45" font-size="18" fill="#28594E">&lt; Back</text>
+
+    <rect x="20" y="70" width="350" height="300" rx="10" fill="#D9DDD5"/>
+    <circle cx="285" cy="145" r="35" fill="#E8D7A5"/>
+    <path d="M20 370 L130 160 L220 300 L290 220 L370 370Z" fill="#829F8C"/>
+
+    <text x="20" y="405" font-size="25" font-weight="bold" fill="#202020">Mountain Landscape</text>
+    <text x="20" y="435" font-size="17" fill="#555">Artist name</text>
+    <text x="20" y="460" font-size="15" fill="#555">1890 | Painting</text>
+
+    <text x="20" y="505" font-size="20" font-weight="bold">About this artwork</text>
+
+    <text x="20" y="540" font-size="16" fill="#555">Artwork description appears here.</text>
+    <text x="20" y="565" font-size="16" fill="#555">Information about the artist, history</text>
+    <text x="20" y="590" font-size="16" fill="#555">and artistic style.</text>
+
+    <text x="20" y="630" font-size="14" fill="#555">Source: Cleveland Museum of Art</text>
+
+    <rect x="20" y="660" width="350" height="55" rx="8" fill="#28594E"/>
+    <text x="195" y="695" font-size="19" text-anchor="middle" fill="white">Save artwork</text>
+
+    <text x="20" y="755" font-size="13" fill="#555">D5: Visual hierarchy and artwork information</text>
+    <text x="20" y="780" font-size="13" fill="#555">D6: Clearly labelled save button</text>
+    <text x="20" y="805" font-size="13" fill="#555">D7: Consistent colours and spacing</text>
+  </g>
+</svg>

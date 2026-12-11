@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="390" height="844" viewBox="0 0 390 844">
+  <rect width="390" height="844" rx="24" fill="#FAF8F3"/>
+
+  <g font-family="Arial">
+    <text x="20" y="55" font-size="26" font-weight="bold" fill="#28594E">Settings</text>
+
+    <text x="20" y="100" font-size="20" font-weight="bold">Accessibility</text>
+
+    <rect x="20" y="120" width="350" height="90" rx="10" fill="white" stroke="#DDD"/>
+    <text x="35" y="155" font-size="19" font-weight="bold">Large text</text>
+    <text x="35" y="180" font-size="14" fill="#555">Increase text size</text>
+    <rect x="300" y="145" width="55" height="30" rx="15" fill="#28594E"/>
+    <circle cx="340" cy="160" r="12" fill="white"/>
+
+    <rect x="20" y="225" width="350" height="90" rx="10" fill="white" stroke="#DDD"/>
+    <text x="35" y="260" font-size="19" font-weight="bold">High contrast</text>
+    <text x="35" y="285" font-size="14" fill="#555">Improve visibility</text>
+    <rect x="300" y="250" width="55" height="30" rx="15" fill="#999"/>
+    <circle cx="315" cy="265" r="12" fill="white"/>
+
+    <text x="20" y="365" font-size="20" font-weight="bold">Network</text>
+
+    <rect x="20" y="385" width="350" height="90" rx="10" fill="white" stroke="#DDD"/>
+    <text x="35" y="420" font-size="19" font-weight="bold">Data saver</text>
+    <text x="35" y="445" font-size="14" fill="#555">Reduce image data usage</text>
+    <rect x="300" y="410" width="55" height="30" rx="15" fill="#28594E"/>
+    <circle cx="340" cy="425" r="12" fill="white"/>
+
+    <text x="20" y="520" font-size="14" fill="#555">Preferences are saved automatically.</text>
+
+    <text x="20" y="655" font-size="13" fill="#555">D10: Accessibility and large controls</text>
+    <text x="20" y="680" font-size="13" fill="#555">D11: Persistent user settings</text>
+    <text x="20" y="705" font-size="13" fill="#555">Raili: Large text and high contrast</text>
+    <text x="20" y="730" font-size="13" fill="#555">Mikko: Data saver mode</text>
+
+    <rect x="0" y="770" width="390" height="74" fill="white"/>
+    <text x="65" y="810" text-anchor="middle" font-size="16" fill="#555">Search</text>
+    <text x="195" y="810" text-anchor="middle" font-size="16" fill="#555">Saved</text>
+    <text x="325" y="810" text-anchor="middle" font-size="16" font-weight="bold" fill="#28594E">Settings</text>
+  </g>
+</svg>
