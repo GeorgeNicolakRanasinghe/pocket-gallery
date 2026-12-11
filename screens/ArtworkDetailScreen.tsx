@@ -6,12 +6,14 @@ import {
   Pressable,
   StyleSheet,
   ActivityIndicator,
+  Alert,
 } from "react-native";
 
 import { Image } from "expo-image";
 import { useState } from "react";
 
 import { Artwork } from "../types/artwork";
+import { useFavorite } from "../hooks/useFavorite";
 import { colors, spacing, fontSizes } from "../theme/theme";
 
 interface Props {
@@ -26,6 +28,16 @@ export default function ArtworkDetailScreen({
   const [loading, setLoading] = useState(true);
   const [imageError, setImageError] = useState(false);
 
+  const {
+    saved,
+    checking,
+    busy,
+    error,
+    message,
+    toggleFavorite,
+    checkFavorite,
+  } = useFavorite(artwork);
+
   const title = artwork.title || "Untitled artwork";
 
   const artist =
@@ -33,6 +45,30 @@ export default function ArtworkDetailScreen({
     "Unknown artist";
 
   const imageUrl = artwork.images?.web?.url;
+
+  function handleFavoritePress() {
+    if (saved) {
+      Alert.alert(
+        "Remove favourite?",
+        "This artwork will be removed from your saved collection.",
+        [
+          {
+            text: "Cancel",
+            style: "cancel",
+          },
+          {
+            text: "Remove",
+            style: "destructive",
+            onPress: () => {
+              void toggleFavorite();
+            },
+          },
+        ]
+      );
+    } else {
+      void toggleFavorite();
+    }
+  }
 
   return (
     <View style={styles.container}>
@@ -116,6 +152,80 @@ export default function ArtworkDetailScreen({
             )}
           </View>
         )}
+
+        {/* Favourites controls */}
+
+        <View style={styles.favoriteSection}>
+          {checking ? (
+            <View style={styles.favoriteLoading}>
+              <ActivityIndicator
+                color={colors.primary}
+              />
+
+              <Text style={styles.body}>
+                Checking favourite status...
+              </Text>
+            </View>
+          ) : error === "Unable to check favourite status." ? (
+            <Pressable
+              style={styles.favoriteButton}
+              onPress={checkFavorite}
+              accessibilityRole="button"
+            >
+              <Text style={styles.favoriteButtonText}>
+                Retry favourite status
+              </Text>
+            </Pressable>
+          ) : (
+            <Pressable
+              style={[
+                styles.favoriteButton,
+                saved && styles.removeButton,
+                busy && styles.disabledButton,
+              ]}
+              onPress={handleFavoritePress}
+              disabled={busy}
+              accessibilityRole="button"
+              accessibilityLabel={
+                saved
+                  ? "Remove from favourites"
+                  : "Save to favourites"
+              }
+              accessibilityState={{
+                disabled: busy,
+                busy: busy,
+              }}
+            >
+              {busy ? (
+                <ActivityIndicator color="#FFFFFF" />
+              ) : (
+                <Text style={styles.favoriteButtonText}>
+                  {saved
+                    ? "♥ Remove from favourites"
+                    : "♡ Save to favourites"}
+                </Text>
+              )}
+            </Pressable>
+          )}
+
+          {message && (
+            <Text
+              style={styles.successMessage}
+              accessibilityLiveRegion="polite"
+            >
+              {message}
+            </Text>
+          )}
+
+          {error && (
+            <Text
+              style={styles.errorMessage}
+              accessibilityLiveRegion="polite"
+            >
+              {error}
+            </Text>
+          )}
+        </View>
 
         <View style={styles.section}>
           <Text style={styles.sectionTitle}>
@@ -236,6 +346,55 @@ const styles = StyleSheet.create({
     alignItems: "center",
     padding: spacing.medium,
     marginBottom: spacing.medium,
+  },
+
+  favoriteSection: {
+    marginBottom: spacing.medium,
+  },
+
+  favoriteButton: {
+    backgroundColor: colors.primary,
+    minHeight: 52,
+    borderRadius: 8,
+    paddingHorizontal: 16,
+    paddingVertical: 14,
+    justifyContent: "center",
+    alignItems: "center",
+  },
+
+  removeButton: {
+    backgroundColor: "#B91C1C",
+  },
+
+  disabledButton: {
+    opacity: 0.6,
+  },
+
+  favoriteButtonText: {
+    color: "#FFFFFF",
+    fontSize: fontSizes.body,
+    fontWeight: "bold",
+    textAlign: "center",
+  },
+
+  favoriteLoading: {
+    alignItems: "center",
+    padding: spacing.medium,
+    gap: 8,
+  },
+
+  successMessage: {
+    color: "#166534",
+    fontSize: fontSizes.body,
+    textAlign: "center",
+    marginTop: spacing.small,
+  },
+
+  errorMessage: {
+    color: colors.error,
+    fontSize: fontSizes.body,
+    textAlign: "center",
+    marginTop: spacing.small,
   },
 
   section: {
