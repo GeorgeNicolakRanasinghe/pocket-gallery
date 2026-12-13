@@ -2,12 +2,14 @@ import { useState, useEffect } from "react";
 
 import {
   StyleSheet,
+  Text,
   View,
   BackHandler,
 } from "react-native";
 import { SafeAreaProvider, SafeAreaView } from "react-native-safe-area-context";
 
 import { StatusBar } from "expo-status-bar";
+import { NetworkStateType, useNetworkState } from "expo-network";
 
 import SearchScreen from "./screens/SearchScreen";
 import SavedScreen from "./screens/SavedScreen";
@@ -23,7 +25,11 @@ import { useAppTheme } from "./hooks/useAppTheme";
 import { Artwork } from "./types/artwork";
 
 function GalleryApp() {
-  const { colors, highContrast } = useAppTheme();
+  const { colors, highContrast, fontSizes, warningText } = useAppTheme();
+  const network = useNetworkState();
+  const offline = network.type === NetworkStateType.NONE ||
+    (network.type !== NetworkStateType.UNKNOWN &&
+      (network.isConnected === false || network.isInternetReachable === false));
 
   const [activeTab, setActiveTab] =
     useState<Tab>("search");
@@ -82,6 +88,24 @@ function GalleryApp() {
       <StatusBar
         style={highContrast ? "light" : "dark"}
       />
+      {offline && (
+        <Text
+          accessibilityRole="alert"
+          accessibilityLiveRegion="polite"
+          style={{
+            textAlign: "center",
+            padding: 8,
+            color: warningText,
+            backgroundColor: colors.surface,
+            fontSize: fontSizes.small,
+            fontWeight: "bold",
+          }}
+        >
+          {searchVisible
+            ? "Offline. Open Saved to browse favourites."
+            : "Offline. Downloaded images are still available."}
+        </Text>
+      )}
 
       {/* Search screen */}
 
