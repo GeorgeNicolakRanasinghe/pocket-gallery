@@ -28,7 +28,11 @@ export default function ArtworkCard({
 
   const title = artwork.title || "Untitled artwork";
 
-  const imageUrl = artwork.images?.web?.url;
+  const imageUrl =
+    artwork.localImageUri ||
+    artwork.images?.web?.url;
+
+  const availableOffline = !!artwork.localImageUri;
 
   const [loading, setLoading] = useState(true);
   const [imageError, setImageError] = useState(false);
@@ -43,7 +47,11 @@ export default function ArtworkCard({
       style={styles.card}
       onPress={onPress}
       accessibilityRole="button"
-      accessibilityLabel={`${title}, ${artist}`}
+      accessibilityLabel={`${title}, ${artist}${
+        availableOffline
+          ? ", image available offline"
+          : ""
+      }`}
       accessibilityHint="Opens artwork details"
     >
       {imageUrl && !imageError ? (
@@ -54,7 +62,7 @@ export default function ArtworkCard({
             contentFit="contain"
             cachePolicy="memory-disk"
             transition={200}
-            recyclingKey={String(artwork.id)}
+            recyclingKey={`${artwork.id}-${imageUrl}`}
             accessible={false}
             onLoadStart={() => setLoading(true)}
             onLoad={() => setLoading(false)}
@@ -76,7 +84,9 @@ export default function ArtworkCard({
       ) : (
         <View style={styles.placeholder}>
           <Text style={styles.placeholderText}>
-            {imageError ? "Image unavailable" : "No image"}
+            {imageError
+              ? "Image unavailable"
+              : "No image"}
           </Text>
         </View>
       )}
@@ -93,6 +103,14 @@ export default function ArtworkCard({
         <Text style={styles.artist}>
           {artwork.creation_date || "Date unknown"}
         </Text>
+
+        {availableOffline && !imageError && (
+          <View style={styles.offlineBadge}>
+            <Text style={styles.offlineText}>
+              ✓ Image available offline
+            </Text>
+          </View>
+        )}
       </View>
     </Pressable>
   );
@@ -132,7 +150,7 @@ const styles = StyleSheet.create({
     right: 0,
     justifyContent: "center",
     alignItems: "center",
-    },
+  },
 
   placeholder: {
     width: 100,
@@ -166,5 +184,20 @@ const styles = StyleSheet.create({
     fontSize: fontSizes.small,
     color: colors.secondaryText,
     marginBottom: 4,
+  },
+
+  offlineBadge: {
+    alignSelf: "flex-start",
+    backgroundColor: "#DCFCE7",
+    borderRadius: 6,
+    paddingHorizontal: 8,
+    paddingVertical: 5,
+    marginTop: 6,
+  },
+
+  offlineText: {
+    color: "#166534",
+    fontSize: fontSizes.small,
+    fontWeight: "bold",
   },
 });

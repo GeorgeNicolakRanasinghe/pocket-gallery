@@ -10,7 +10,7 @@ import {
 } from "react-native";
 
 import { Image } from "expo-image";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 
 import { Artwork } from "../types/artwork";
 import { useFavorite } from "../hooks/useFavorite";
@@ -36,6 +36,7 @@ export default function ArtworkDetailScreen({
     busy,
     error,
     message,
+    localImageUri,
     toggleFavorite,
     checkFavorite,
   } = useFavorite(artwork);
@@ -46,13 +47,22 @@ export default function ArtworkDetailScreen({
     artwork.creators?.[0]?.description ||
     "Unknown artist";
 
-  const imageUrl = artwork.images?.web?.url;
+  const imageUrl =
+    localImageUri ||
+    artwork.images?.web?.url;
+
+  const availableOffline = !!localImageUri;
+
+  useEffect(() => {
+    setLoading(true);
+    setImageError(false);
+  }, [imageUrl]);
 
   function handleFavoritePress() {
     if (saved) {
       Alert.alert(
         "Remove favourite?",
-        "This artwork will be removed from your saved collection.",
+        "This artwork and its downloaded image will be removed from your saved collection.",
         [
           {
             text: "Cancel",
@@ -158,7 +168,36 @@ export default function ArtworkDetailScreen({
           </View>
         )}
 
-        {/* Favourites controls */}
+        {/* Offline availability */}
+
+        {saved && (
+          <View style={styles.offlineSection}>
+            <Text
+              style={styles.offlineTitle}
+              accessibilityLiveRegion="polite"
+            >
+              Offline availability
+            </Text>
+
+            <Text style={styles.offlineText}>
+              ✓ Artwork information saved offline
+            </Text>
+
+            {availableOffline && !imageError ? (
+              <Text style={styles.offlineText}>
+                ✓ Image available offline
+              </Text>
+            ) : (
+              <Text style={styles.offlineWarning}>
+                {artwork.images?.web?.url
+                  ? "Image is not available offline."
+                  : "This artwork has no image."}
+              </Text>
+            )}
+          </View>
+        )}
+
+        {/* Favourite controls */}
 
         <View style={styles.favoriteSection}>
           {checking ? (
@@ -202,7 +241,15 @@ export default function ArtworkDetailScreen({
               }}
             >
               {busy ? (
-                <ActivityIndicator color="#FFFFFF" />
+                <View style={styles.busyContainer}>
+                  <ActivityIndicator color="#FFFFFF" />
+
+                  <Text style={styles.favoriteButtonText}>
+                    {saved
+                      ? "Removing artwork..."
+                      : "Saving artwork..."}
+                  </Text>
+                </View>
               ) : (
                 <Text style={styles.favoriteButtonText}>
                   {saved
@@ -358,6 +405,34 @@ const styles = StyleSheet.create({
     marginBottom: spacing.medium,
   },
 
+  offlineSection: {
+    backgroundColor: "#F0FDF4",
+    borderColor: "#86EFAC",
+    borderWidth: 1,
+    borderRadius: 10,
+    padding: spacing.medium,
+    marginBottom: spacing.medium,
+  },
+
+  offlineTitle: {
+    fontSize: fontSizes.subtitle,
+    fontWeight: "bold",
+    color: "#166534",
+    marginBottom: spacing.small,
+  },
+
+  offlineText: {
+    color: "#166534",
+    fontSize: fontSizes.body,
+    marginBottom: 4,
+  },
+
+  offlineWarning: {
+    color: "#92400E",
+    fontSize: fontSizes.body,
+    marginTop: 4,
+  },
+
   favoriteSection: {
     marginBottom: spacing.medium,
   },
@@ -385,6 +460,14 @@ const styles = StyleSheet.create({
     fontSize: fontSizes.body,
     fontWeight: "bold",
     textAlign: "center",
+  },
+
+  busyContainer: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 8,
   },
 
   favoriteLoading: {

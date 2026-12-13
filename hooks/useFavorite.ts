@@ -4,7 +4,7 @@ import { useState, useEffect, useRef } from "react";
 import {
   saveFavorite,
   removeFavorite,
-  isFavorite,
+  getFavoriteArtwork,
 } from "../db/favoritesRepository";
 
 import { Artwork } from "../types/artwork";
@@ -16,6 +16,9 @@ export function useFavorite(artwork: Artwork) {
   const [error, setError] = useState<string | null>(null);
   const [message, setMessage] = useState<string | null>(null);
 
+  const [localImageUri, setLocalImageUri] =
+    useState<string | null>(artwork.localImageUri || null);
+
   const actionLock = useRef(false);
 
   async function checkFavorite() {
@@ -23,8 +26,10 @@ export function useFavorite(artwork: Artwork) {
     setError(null);
 
     try {
-      const result = await isFavorite(artwork.id);
-      setSaved(result);
+      const result = await getFavoriteArtwork(artwork.id);
+
+      setSaved(result !== null);
+      setLocalImageUri(result?.localImageUri || null);
     } catch {
       setError("Unable to check favourite status.");
     } finally {
@@ -33,13 +38,14 @@ export function useFavorite(artwork: Artwork) {
   }
 
   useEffect(() => {
-    checkFavorite();
+    void checkFavorite();
   }, [artwork.id]);
 
   async function toggleFavorite() {
     if (actionLock.current || checking) return;
 
     actionLock.current = true;
+
     setBusy(true);
     setError(null);
     setMessage(null);
@@ -47,12 +53,38 @@ export function useFavorite(artwork: Artwork) {
     try {
       if (saved) {
         await removeFavorite(artwork.id);
+
         setSaved(false);
-        setMessage("Artwork removed from favourites.");
+        setLocalImageUri(null);
+
+        setMessage(
+          "Artwork removed from favourites."
+        );
       } else {
         await saveFavorite(artwork);
+
+        const result = await getFavoriteArtwork(
+          artwork.id
+        );
+
         setSaved(true);
-        setMessage("Artwork saved to favourites.");
+        setLocalImageUri(
+          result?.localImageUri || null
+        );
+
+        if (result?.localImageUri) {
+          setMessage(
+            "Artwork and image saved for offline viewing."
+          );
+        } else if (artwork.images?.web?.url) {
+          setMessage(
+            "Artwork saved. Image could not be downloaded."
+          );
+        } else {
+          setMessage(
+            "Artwork information saved for offline viewing."
+          );
+        }
       }
     } catch {
       setError(
@@ -70,6 +102,7 @@ export function useFavorite(artwork: Artwork) {
     busy,
     error,
     message,
+    localImageUri,
     toggleFavorite,
     checkFavorite,
   };

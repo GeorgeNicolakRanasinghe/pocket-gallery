@@ -1,7 +1,14 @@
-import { useState, useEffect, useCallback, useRef } from "react";
+
+import {
+  useState,
+  useEffect,
+  useCallback,
+  useRef,
+} from "react";
 
 import { getFavorites } from "../db/favoritesRepository";
 import { Artwork } from "../types/artwork";
+import { localImageExists } from "../services/imageStorage";
 
 export function useFavorites(active: boolean) {
   const [artworks, setArtworks] = useState<Artwork[]>([]);
@@ -19,9 +26,21 @@ export function useFavorites(active: boolean) {
     try {
       const records = await getFavorites();
 
-      const savedArtworks = records.map(
-        record => JSON.parse(record.artworkData) as Artwork
-      );
+      const savedArtworks = records.map(record => {
+        const artwork = JSON.parse(
+          record.artworkData
+        ) as Artwork;
+
+        return {
+          ...artwork,
+
+          localImageUri: localImageExists(
+            record.localImageUri
+          )
+            ? record.localImageUri
+            : null,
+        };
+      });
 
       if (currentRequest === requestId.current) {
         setArtworks(savedArtworks);

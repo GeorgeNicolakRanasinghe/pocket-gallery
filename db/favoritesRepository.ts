@@ -5,10 +5,26 @@ import { db } from "./database";
 import { favorites } from "./schema";
 import { Artwork } from "../types/artwork";
 
+import {
+  downloadArtworkImage,
+  deleteArtworkImage,
+  localImageExists,
+} from "../services/imageStorage";
+
 export async function saveFavorite(
   artwork: Artwork,
   localImageUri: string | null = null
 ) {
+  let savedImageUri = localImageUri;
+
+  const imageUrl = artwork.images?.web?.url || null;
+
+  if (!localImageExists(savedImageUri)) {
+    savedImageUri = imageUrl
+      ? await downloadArtworkImage(artwork.id, imageUrl)
+      : null;
+  }
+
   await db
     .insert(favorites)
     .values({
@@ -24,21 +40,40 @@ export async function saveFavorite(
 
       description: artwork.description,
 
-      imageUrl: artwork.images?.web?.url || null,
+      imageUrl,
 
-      localImageUri,
+      localImageUri: savedImageUri,
 
       artworkData: JSON.stringify(artwork),
 
       savedAt: new Date().toISOString(),
     })
     .onConflictDoNothing();
+
+  if (savedImageUri) {
+    await db
+      .update(favorites)
+      .set({
+        localImageUri: savedImageUri,
+      })
+      .where(eq(favorites.id, artwork.id));
+  }
 }
 
 export async function removeFavorite(id: number) {
+  const result = await db
+    .select()
+    .from(favorites)
+    .where(eq(favorites.id, id))
+    .limit(1);
+
   await db
     .delete(favorites)
     .where(eq(favorites.id, id));
+
+  if (result.length > 0) {
+    deleteArtworkImage(result[0].localImageUri);
+  }
 }
 
 export async function getFavorites() {
@@ -73,5 +108,16 @@ export async function getFavoriteArtwork(
     return null;
   }
 
-  return JSON.parse(result[0].artworkData) as Artwork;
+  const record = result[0];
+
+  const artwork = JSON.parse(
+    record.artworkData
+  ) as Artwork;
+
+  return {
+    ...artwork,
+    localImageUri: localImageExists(record.localImageUri)
+      ? record.localImageUri
+      : null,
+  };
 }
