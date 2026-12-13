@@ -6,14 +6,40 @@ import {
   StyleSheet,
 } from "react-native";
 
-import { colors, spacing, fontSizes } from "../theme/theme";
+import {
+  colors,
+  spacing,
+  fontSizes,
+} from "../theme/theme";
 
-export type Tab = "search" | "saved";
+export type Tab = "search" | "saved" | "settings";
 
 interface Props {
   activeTab: Tab;
   onTabChange: (tab: Tab) => void;
 }
+
+const tabs: {
+  id: Tab;
+  label: string;
+  icon: string;
+}[] = [
+  {
+    id: "search",
+    label: "Search",
+    icon: "⌕",
+  },
+  {
+    id: "saved",
+    label: "Saved",
+    icon: "♥",
+  },
+  {
+    id: "settings",
+    label: "Settings",
+    icon: "⚙",
+  },
+];
 
 export default function BottomNavigation({
   activeTab,
@@ -21,69 +47,44 @@ export default function BottomNavigation({
 }: Props) {
   return (
     <View style={styles.container}>
-      <Pressable
-        style={[
-          styles.tab,
-          activeTab === "search" && styles.activeTab,
-        ]}
-        onPress={() => onTabChange("search")}
-        accessibilityRole="tab"
-        accessibilityLabel="Search artworks"
-        accessibilityState={{
-          selected: activeTab === "search",
-        }}
-      >
-        <Text
-          accessible={false}
-          style={[
-            styles.icon,
-            activeTab === "search" && styles.activeText,
-          ]}
-        >
-          ⌕
-        </Text>
+      {tabs.map((tab) => {
+        const selected = activeTab === tab.id;
 
-        <Text
-          style={[
-            styles.label,
-            activeTab === "search" && styles.activeText,
-          ]}
-        >
-          Search
-        </Text>
-      </Pressable>
+        return (
+          <Pressable
+            key={tab.id}
+            style={[
+              styles.tab,
+              selected && styles.selectedTab,
+            ]}
+            onPress={() => onTabChange(tab.id)}
+            accessibilityRole="tab"
+            accessibilityLabel={tab.label}
+            accessibilityState={{
+              selected: selected,
+            }}
+          >
+            <Text
+              accessible={false}
+              style={[
+                styles.icon,
+                selected && styles.selectedText,
+              ]}
+            >
+              {tab.icon}
+            </Text>
 
-      <Pressable
-        style={[
-          styles.tab,
-          activeTab === "saved" && styles.activeTab,
-        ]}
-        onPress={() => onTabChange("saved")}
-        accessibilityRole="tab"
-        accessibilityLabel="Saved artworks"
-        accessibilityState={{
-          selected: activeTab === "saved",
-        }}
-      >
-        <Text
-          accessible={false}
-          style={[
-            styles.icon,
-            activeTab === "saved" && styles.activeText,
-          ]}
-        >
-          ♥
-        </Text>
-
-        <Text
-          style={[
-            styles.label,
-            activeTab === "saved" && styles.activeText,
-          ]}
-        >
-          Saved
-        </Text>
-      </Pressable>
+            <Text
+              style={[
+                styles.label,
+                selected && styles.selectedText,
+              ]}
+            >
+              {tab.label}
+            </Text>
+          </Pressable>
+        );
+      })}
     </View>
   );
 }
@@ -94,36 +95,39 @@ const styles = StyleSheet.create({
     backgroundColor: colors.surface,
     borderTopWidth: 1,
     borderTopColor: colors.border,
-    padding: spacing.small,
-    gap: 8,
+    paddingHorizontal: spacing.small,
+    paddingVertical: spacing.small,
+    gap: 6,
   },
 
   tab: {
     flex: 1,
     minHeight: 64,
-    borderRadius: 8,
     alignItems: "center",
     justifyContent: "center",
-    padding: spacing.small,
+    paddingVertical: 8,
+    paddingHorizontal: 4,
+    borderRadius: 8,
   },
 
-  activeTab: {
+  selectedTab: {
     backgroundColor: colors.primary,
   },
 
   icon: {
     fontSize: 26,
     color: colors.secondaryText,
+    marginBottom: 4,
   },
 
   label: {
-    fontSize: fontSizes.body,
-    color: colors.text,
+    fontSize: fontSizes.small,
     fontWeight: "bold",
+    color: colors.secondaryText,
     textAlign: "center",
   },
 
-  activeText: {
+  selectedText: {
     color: "#FFFFFF",
   },
 });

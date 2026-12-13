@@ -1,6 +1,5 @@
 
 import { useState, useEffect } from "react";
-import { StatusBar } from "expo-status-bar";
 
 import {
   SafeAreaView,
@@ -11,18 +10,25 @@ import {
   StatusBar as NativeStatusBar,
 } from "react-native";
 
+import { StatusBar } from "expo-status-bar";
+
 import SearchScreen from "./screens/SearchScreen";
 import SavedScreen from "./screens/SavedScreen";
+import SettingsScreen from "./screens/SettingsScreen";
 import ArtworkDetailScreen from "./screens/ArtworkDetailScreen";
 
 import BottomNavigation, {
   Tab,
 } from "./components/BottomNavigation";
 
+import {
+  SettingsProvider,
+} from "./context/SettingsContext";
+
 import { Artwork } from "./types/artwork";
 import { colors } from "./theme/theme";
 
-export default function App() {
+function GalleryApp() {
   const [activeTab, setActiveTab] =
     useState<Tab>("search");
 
@@ -35,6 +41,9 @@ export default function App() {
   const savedVisible =
     activeTab === "saved" && !selectedArtwork;
 
+  const settingsVisible =
+    activeTab === "settings" && !selectedArtwork;
+
   useEffect(() => {
     const subscription = BackHandler.addEventListener(
       "hardwareBackPress",
@@ -44,7 +53,7 @@ export default function App() {
           return true;
         }
 
-        if (activeTab === "saved") {
+        if (activeTab !== "search") {
           setActiveTab("search");
           return true;
         }
@@ -56,9 +65,20 @@ export default function App() {
     return () => subscription.remove();
   }, [selectedArtwork, activeTab]);
 
+  function handleArtworkPress(artwork: Artwork) {
+    setSelectedArtwork(artwork);
+  }
+
+  function handleTabChange(tab: Tab) {
+    setSelectedArtwork(null);
+    setActiveTab(tab);
+  }
+
   return (
     <SafeAreaView style={styles.container}>
       <StatusBar style="dark" />
+
+      {/* Search screen */}
 
       <View
         style={[
@@ -73,9 +93,11 @@ export default function App() {
         }
       >
         <SearchScreen
-          onArtworkPress={setSelectedArtwork}
+          onArtworkPress={handleArtworkPress}
         />
       </View>
+
+      {/* Saved artworks screen */}
 
       <View
         style={[
@@ -91,31 +113,64 @@ export default function App() {
       >
         <SavedScreen
           active={savedVisible}
-          onArtworkPress={setSelectedArtwork}
-          onSearchPress={() => setActiveTab("search")}
+          onArtworkPress={handleArtworkPress}
+          onSearchPress={() => {
+            handleTabChange("search");
+          }}
         />
       </View>
+
+      {/* Settings screen */}
+
+      <View
+        style={[
+          styles.screen,
+          !settingsVisible && styles.hidden,
+        ]}
+        accessibilityElementsHidden={!settingsVisible}
+        importantForAccessibility={
+          settingsVisible
+            ? "auto"
+            : "no-hide-descendants"
+        }
+      >
+        <SettingsScreen />
+      </View>
+
+      {/* Artwork details */}
 
       {selectedArtwork && (
         <ArtworkDetailScreen
           key={selectedArtwork.id}
           artwork={selectedArtwork}
-          onBack={() => setSelectedArtwork(null)}
           backLabel={
             activeTab === "saved"
               ? "Saved artworks"
               : "Search"
           }
+          onBack={() => {
+            setSelectedArtwork(null);
+          }}
         />
       )}
+
+      {/* Bottom navigation */}
 
       {!selectedArtwork && (
         <BottomNavigation
           activeTab={activeTab}
-          onTabChange={setActiveTab}
+          onTabChange={handleTabChange}
         />
       )}
     </SafeAreaView>
+  );
+}
+
+export default function App() {
+  return (
+    <SettingsProvider>
+      <GalleryApp />
+    </SettingsProvider>
   );
 }
 
@@ -123,6 +178,7 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: colors.background,
+
     paddingTop:
       Platform.OS === "android"
         ? NativeStatusBar.currentHeight || 0
