@@ -78,6 +78,19 @@ export function useArtworkSearch() {
     }
   }
 
+  function clearSearch() {
+    controller.current?.abort();
+    activeQuery.current = "";
+    failedOffset.current = null;
+    setQuery("");
+    setArtworks([]);
+    setLoading(false);
+    setError(null);
+    setSearched(false);
+    setOffset(0);
+    setHasMore(false);
+  }
+
   function search() {
     const value = query.trim();
 
@@ -118,6 +131,7 @@ export function useArtworkSearch() {
     searched,
     hasMore,
     search,
+    clearSearch,
     retry,
     loadMore,
   };

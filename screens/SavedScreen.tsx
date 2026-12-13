@@ -9,6 +9,8 @@ import {
 } from "react-native";
 
 import ArtworkCard from "../components/ArtworkCard";
+import SearchField from "../components/SearchField";
+import { useState } from "react";
 import { useFavorites } from "../hooks/useFavorites";
 import { Artwork } from "../types/artwork";
 import { useAppTheme } from "../hooks/useAppTheme";
@@ -39,6 +41,14 @@ export default function SavedScreen({
     error,
     loadFavorites,
   } = useFavorites(active);
+  const [filter, setFilter] = useState("");
+  const keyword = filter.trim().toLowerCase();
+  const matches = keyword
+    ? artworks.filter(item =>
+        (item.title || "Untitled artwork").toLowerCase().includes(keyword) ||
+        (item.creators?.[0]?.description || "Unknown artist").toLowerCase().includes(keyword)
+      )
+    : artworks;
 
   const styles = StyleSheet.create({
     container: {
@@ -52,12 +62,6 @@ export default function SavedScreen({
       fontWeight: "bold",
       color: colors.primary,
       marginBottom: spacing.small,
-    },
-
-    subtitle: {
-      fontSize: fontSizes.body,
-      color: colors.secondaryText,
-      marginBottom: spacing.medium,
     },
 
     count: {
@@ -144,9 +148,17 @@ export default function SavedScreen({
         Saved artworks
       </Text>
 
-      <Text style={styles.subtitle}>
-        Your personal artwork collection
-      </Text>
+      {artworks.length > 0 && (
+        <View style={{ marginBottom: spacing.small }}>
+          <SearchField
+            value={filter}
+            onChangeText={setFilter}
+            onClear={() => setFilter("")}
+            label="Filter saved artworks by title or artist"
+            placeholder="Filter by title or artist"
+          />
+        </View>
+      )}
 
       {/* Loading state */}
 
@@ -243,14 +255,17 @@ export default function SavedScreen({
             style={styles.count}
             accessibilityLiveRegion="polite"
           >
-            {artworks.length}{" "}
-            {artworks.length === 1
-              ? "saved artwork"
-              : "saved artworks"}
+            {keyword
+              ? `${matches.length} of ${artworks.length} saved artworks`
+              : `${artworks.length} saved artwork${artworks.length === 1 ? "" : "s"}`}
           </Text>
 
           <FlatList
-            data={artworks}
+            data={matches}
+            keyboardShouldPersistTaps="handled"
+            ListEmptyComponent={
+              <Text style={styles.message}>No matches. Try another title or artist.</Text>
+            }
             keyExtractor={(item) => String(item.id)}
             contentContainerStyle={styles.listContent}
             renderItem={({ item }) => (

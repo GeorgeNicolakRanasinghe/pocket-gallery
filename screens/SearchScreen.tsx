@@ -1,7 +1,6 @@
 import {
   View,
   Text,
-  TextInput,
   Pressable,
   FlatList,
   ActivityIndicator,
@@ -10,6 +9,7 @@ import {
 } from "react-native";
 
 import ArtworkCard from "../components/ArtworkCard";
+import SearchField from "../components/SearchField";
 import { useArtworkSearch } from "../hooks/useArtworkSearch";
 import { useAppTheme } from "../hooks/useAppTheme";
 import { Artwork } from "../types/artwork";
@@ -44,6 +44,7 @@ export default function SearchScreen({
     searched,
     hasMore,
     search,
+    clearSearch,
     retry,
     loadMore,
   } = useArtworkSearch();
@@ -66,19 +67,6 @@ export default function SearchScreen({
       flexDirection: stackedLayout ? "column" : "row",
       gap: 8,
       marginBottom: spacing.medium,
-    },
-
-    input: {
-      flex: stackedLayout ? 0 : 1,
-      minHeight: largeText ? 60 : 48,
-      backgroundColor: colors.surface,
-      borderWidth: highContrast ? 2 : 1,
-      borderColor: colors.border,
-      borderRadius: 8,
-      paddingHorizontal: 12,
-      paddingVertical: 12,
-      fontSize: fontSizes.body,
-      color: colors.text,
     },
 
     button: {
@@ -166,17 +154,14 @@ export default function SearchScreen({
       {/* Search controls */}
 
       <View style={styles.searchRow}>
-        <TextInput
-          style={styles.input}
+        <SearchField
+          expand={!stackedLayout}
           placeholder="Search artworks..."
-          placeholderTextColor={colors.secondaryText}
-          selectionColor={colors.primary}
           value={query}
           onChangeText={setQuery}
-          onSubmitEditing={search}
-          returnKeyType="search"
-          accessibilityLabel="Artwork search"
-          accessibilityHint="Enter an artwork, artist or search keyword"
+          onSubmit={search}
+          onClear={clearSearch}
+          label="Search by artwork, artist or keyword"
         />
 
         <Pressable
