@@ -14,6 +14,9 @@ export function useAppTheme() {
           text: "#FFFFFF",
           secondaryText: "#FFFFFF",
           primary: "#FFFF00",
+          bronze: "#FFFF00",
+          walnut: "#000000",
+          gold: "#FFFF00",
           border: "#FFFFFF",
           error: "#FF8080",
         }
@@ -40,7 +43,7 @@ export function useAppTheme() {
 
       successText: settings.highContrast
         ? "#90EE90"
-        : "#166534",
+        : "#364C32",
 
       warningText: settings.highContrast
         ? "#FFFF00"
@@ -48,11 +51,11 @@ export function useAppTheme() {
 
       successBackground: settings.highContrast
         ? "#000000"
-        : "#F0FDF4",
+        : "#EDF0DF",
 
       successBorder: settings.highContrast
         ? "#90EE90"
-        : "#86AC86",
+        : "#99A480",
 
       largeText: settings.largeText,
       highContrast: settings.highContrast,

@@ -12,6 +12,7 @@ import { useState } from "react";
 import { Artwork } from "../types/artwork";
 import { useAppTheme } from "../hooks/useAppTheme";
 import { useSettings } from "../context/SettingsContext";
+import { serif } from "../theme/theme";
 
 interface Props {
   artwork: Artwork;
@@ -48,6 +49,7 @@ export default function ArtworkCard({
 
   const [loading, setLoading] = useState(true);
   const [imageError, setImageError] = useState(false);
+  const stacked = largeText || (!!imageUrl && !imageError);
 
   const [previousUrl, setPreviousUrl] = useState(imageUrl);
   if (previousUrl !== imageUrl) {
@@ -58,23 +60,23 @@ export default function ArtworkCard({
 
   const styles = StyleSheet.create({
     card: {
-      flexDirection: largeText ? "column" : "row",
-      alignItems: largeText ? "stretch" : "center",
+      flexDirection: stacked ? "column" : "row",
+      alignItems: stacked ? "stretch" : "center",
       backgroundColor: colors.surface,
-      padding: spacing.small,
+      overflow: "hidden",
       marginBottom: spacing.medium,
-      borderRadius: 10,
+      borderRadius: 18,
       borderWidth: highContrast ? 2 : 1,
       borderColor: colors.border,
       minHeight: 120,
     },
 
     imageContainer: {
-      width: largeText ? "100%" : 100,
-      height: largeText ? 180 : 110,
-      borderRadius: 6,
+      width: "100%",
+      aspectRatio: 1.65,
+      maxHeight: 340,
       overflow: "hidden",
-      backgroundColor: colors.background,
+      backgroundColor: colors.walnut,
     },
 
     image: {
@@ -94,29 +96,27 @@ export default function ArtworkCard({
 
     placeholder: {
       width: largeText ? "100%" : 100,
-      minHeight: largeText ? 180 : 110,
+      minHeight: largeText ? 72 : 110,
       justifyContent: "center",
       alignItems: "center",
-      backgroundColor: colors.surface,
-      borderWidth: 1,
-      borderColor: colors.border,
-      borderRadius: 6,
+      backgroundColor: colors.walnut,
+      alignSelf: "stretch",
       padding: spacing.small,
     },
 
     placeholderText: {
       fontSize: fontSizes.small,
-      color: colors.text,
+      color: colors.gold,
       textAlign: "center",
     },
 
     information: {
-      flex: largeText ? 0 : 1,
-      marginLeft: largeText ? 0 : spacing.medium,
-      marginTop: largeText ? spacing.medium : 0,
+      flex: stacked ? undefined : 1,
+      padding: spacing.medium,
     },
 
     title: {
+      fontFamily: serif,
       fontSize: fontSizes.subtitle,
       fontWeight: "bold",
       color: colors.text,
@@ -150,7 +150,7 @@ export default function ArtworkCard({
 
   return (
     <Pressable
-      style={styles.card}
+      style={({ pressed }) => [styles.card, pressed && { borderColor: colors.primary }]}
       onPress={onPress}
       accessibilityRole="button"
       accessibilityLabel={`${title}, ${artist}${
@@ -165,7 +165,7 @@ export default function ArtworkCard({
           <Image
             source={{ uri: imageUrl }}
             style={styles.image}
-            contentFit="contain"
+            contentFit="cover"
             cachePolicy="memory-disk"
             transition={200}
             recyclingKey={`${artwork.id}-${imageUrl}`}
@@ -182,7 +182,7 @@ export default function ArtworkCard({
             <View style={styles.loadingOverlay}>
               <ActivityIndicator
                 size="small"
-                color={colors.text}
+                color="#FFFFFF"
               />
             </View>
           )}
@@ -200,16 +200,15 @@ export default function ArtworkCard({
       )}
 
       <View style={styles.information}>
+        <Text style={{ color: colors.primary, fontSize: fontSizes.small, fontWeight: "bold", marginBottom: 4 }}>
+          {artwork.creation_date || "Date unknown"}
+        </Text>
         <Text style={styles.title}>
           {title}
         </Text>
 
         <Text style={styles.artist}>
           {artist}
-        </Text>
-
-        <Text style={styles.artist}>
-          {artwork.creation_date || "Date unknown"}
         </Text>
 
         {availableOffline && !imageError && (

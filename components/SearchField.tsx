@@ -25,9 +25,9 @@ export default function SearchField({
       flexDirection: "row",
       alignItems: "center",
       backgroundColor: colors.surface,
-      borderColor: colors.border,
+      borderColor: colors.bronze,
       borderWidth: highContrast ? 2 : 1,
-      borderRadius: 8,
+      borderRadius: 16,
     }}>
       <TextInput
         ref={input}

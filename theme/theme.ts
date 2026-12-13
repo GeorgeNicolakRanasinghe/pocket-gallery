@@ -1,11 +1,21 @@
+import { Platform } from "react-native";
+
+export const serif = Platform.select({
+  ios: "Georgia",
+  default: "serif",
+});
+
 export const colors = {
-  background: "#FAF8F3",
+  background: "#FFF9F0",
   surface: "#FFFFFF",
-  primary: "#28594E",
-  text: "#202020",
-  secondaryText: "#555555",
-  border: "#DDDDDD",
-  error: "#B42318",
+  primary: "#842341",
+  text: "#271523",
+  secondaryText: "#65535A",
+  border: "#DECBC3",
+  error: "#942D25",
+  bronze: "#99502C",
+  walnut: "#301224",
+  gold: "#FFD58A",
 };
 
 export const spacing = {
@@ -17,8 +27,8 @@ export const spacing = {
 export const fontSizes = {
   small: 14,
   body: 16,
-  subtitle: 18,
-  title: 26,
+  subtitle: 20,
+  title: 32,
 };
 
 export const touchTarget = 48;

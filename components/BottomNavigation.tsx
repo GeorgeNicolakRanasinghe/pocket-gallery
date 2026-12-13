@@ -6,6 +6,7 @@ import {
 } from "react-native";
 
 import { useAppTheme } from "../hooks/useAppTheme";
+import { serif } from "../theme/theme";
 
 export type Tab = "search" | "saved" | "settings";
 
@@ -44,16 +45,16 @@ export default function BottomNavigation({
     colors,
     spacing,
     fontSizes,
-    buttonText,
+    highContrast,
     largeText,
   } = useAppTheme();
 
   const styles = StyleSheet.create({
     container: {
       flexDirection: "row",
-      backgroundColor: colors.surface,
+      backgroundColor: colors.walnut,
       borderTopWidth: 1,
-      borderTopColor: colors.border,
+      borderTopColor: colors.gold,
       paddingHorizontal: spacing.small,
       paddingVertical: spacing.small,
       gap: 6,
@@ -66,28 +67,29 @@ export default function BottomNavigation({
       justifyContent: "center",
       paddingVertical: 8,
       paddingHorizontal: 4,
-      borderRadius: 8,
+      borderRadius: 20,
     },
 
     selectedTab: {
-      backgroundColor: colors.primary,
+      backgroundColor: colors.gold,
     },
 
     icon: {
       fontSize: largeText ? 32 : 26,
-      color: colors.secondaryText,
+      color: colors.gold,
       marginBottom: 4,
     },
 
     label: {
-      fontSize: fontSizes.small,
+      fontFamily: serif,
+      fontSize: fontSizes.body,
       fontWeight: "bold",
-      color: colors.secondaryText,
+      color: highContrast ? colors.text : colors.background,
       textAlign: "center",
     },
 
     selectedText: {
-      color: buttonText,
+      color: highContrast ? colors.background : colors.primary,
     },
   });
 

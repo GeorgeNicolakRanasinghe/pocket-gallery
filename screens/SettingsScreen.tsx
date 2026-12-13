@@ -11,6 +11,8 @@ import {
 
 import { useSettings } from "../context/SettingsContext";
 import { useAppTheme } from "../hooks/useAppTheme";
+import GalleryHeading from "../components/GalleryHeading";
+import { serif } from "../theme/theme";
 
 export default function SettingsScreen() {
   const {
@@ -63,29 +65,26 @@ export default function SettingsScreen() {
       paddingBottom: spacing.large,
     },
 
-    title: {
-      fontSize: fontSizes.title,
-      fontWeight: "bold",
-      color: colors.text,
-      marginBottom: spacing.small,
-    },
-
     subtitle: {
+      textAlign: "center",
       fontSize: fontSizes.body,
       color: colors.secondaryText,
       marginBottom: spacing.large,
     },
 
     section: {
+      borderTopColor: colors.primary,
+      borderTopWidth: 3,
       backgroundColor: colors.surface,
       borderWidth: highContrast ? 2 : 1,
       borderColor: colors.border,
-      borderRadius: 10,
+      borderRadius: 16,
       padding: spacing.medium,
       marginBottom: spacing.medium,
     },
 
     sectionTitle: {
+      fontFamily: serif,
       fontSize: fontSizes.subtitle,
       fontWeight: "bold",
       color: colors.primary,
@@ -208,12 +207,7 @@ export default function SettingsScreen() {
       contentContainerStyle={styles.content}
       showsVerticalScrollIndicator={true}
     >
-      <Text
-        style={styles.title}
-        accessibilityRole="header"
-      >
-        Settings
-      </Text>
+      <GalleryHeading title="Settings" />
 
       <Text style={styles.subtitle}>
         Personalise your gallery experience

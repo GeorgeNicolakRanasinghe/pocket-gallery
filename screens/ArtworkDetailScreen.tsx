@@ -14,6 +14,7 @@ import { useState } from "react";
 import { Artwork } from "../types/artwork";
 import { useFavorite } from "../hooks/useFavorite";
 import { useAppTheme } from "../hooks/useAppTheme";
+import { serif } from "../theme/theme";
 
 interface Props {
   artwork: Artwork;
@@ -111,11 +112,12 @@ export default function ArtworkDetailScreen({
     },
 
     backButton: {
+      alignSelf: "flex-start",
       backgroundColor: colors.primary,
       minHeight: largeText ? 60 : 48,
       paddingHorizontal: 16,
       paddingVertical: 12,
-      borderRadius: 8,
+      borderRadius: 18,
       justifyContent: "center",
       alignItems: "center",
       marginBottom: spacing.medium,
@@ -129,6 +131,8 @@ export default function ArtworkDetailScreen({
     },
 
     title: {
+      fontFamily: serif,
+      textAlign: "center",
       fontSize: fontSizes.title,
       fontWeight: "bold",
       color: colors.text,
@@ -136,20 +140,23 @@ export default function ArtworkDetailScreen({
     },
 
     artist: {
+      textAlign: "center",
+      fontFamily: serif,
+      fontStyle: "italic",
       fontSize: fontSizes.subtitle,
-      color: colors.secondaryText,
+      color: colors.primary,
       marginBottom: spacing.medium,
     },
 
     imageContainer: {
       width: "100%",
       height: 320,
-      borderRadius: 10,
+      borderRadius: 18,
       overflow: "hidden",
-      backgroundColor: colors.surface,
+      backgroundColor: colors.walnut,
       marginBottom: spacing.medium,
-      borderWidth: highContrast ? 2 : 1,
-      borderColor: colors.border,
+      borderWidth: highContrast ? 2 : 0,
+      borderColor: colors.bronze,
     },
 
     image: {
@@ -224,7 +231,7 @@ export default function ArtworkDetailScreen({
     favoriteButton: {
       backgroundColor: colors.primary,
       minHeight: largeText ? 64 : 52,
-      borderRadius: 8,
+      borderRadius: 16,
       paddingHorizontal: 16,
       paddingVertical: 14,
       justifyContent: "center",
@@ -234,7 +241,7 @@ export default function ArtworkDetailScreen({
     removeButton: {
       backgroundColor: highContrast
         ? colors.surface
-        : "#B91C1C",
+        : colors.error,
       borderWidth: highContrast ? 2 : 0,
       borderColor: colors.primary,
     },
@@ -297,13 +304,14 @@ export default function ArtworkDetailScreen({
     section: {
       backgroundColor: colors.surface,
       padding: spacing.medium,
-      borderRadius: 10,
+      borderRadius: 16,
       borderWidth: highContrast ? 2 : 1,
       borderColor: colors.border,
       marginBottom: spacing.medium,
     },
 
     sectionTitle: {
+      fontFamily: serif,
       fontSize: fontSizes.subtitle,
       fontWeight: "bold",
       color: colors.primary,
@@ -318,6 +326,7 @@ export default function ArtworkDetailScreen({
     },
 
     body: {
+      lineHeight: Math.round(fontSizes.body * 1.5),
       fontSize: fontSizes.body,
       color: colors.text,
       marginBottom: spacing.small,

@@ -9,6 +9,9 @@ import {
 } from "react-native";
 
 import ArtworkCard from "../components/ArtworkCard";
+import GalleryHeading from "../components/GalleryHeading";
+import { Image } from "expo-image";
+import { serif } from "../theme/theme";
 import SearchField from "../components/SearchField";
 import { useArtworkSearch } from "../hooks/useArtworkSearch";
 import { useAppTheme } from "../hooks/useAppTheme";
@@ -56,13 +59,6 @@ export default function SearchScreen({
       padding: spacing.medium,
     },
 
-    heading: {
-      fontSize: fontSizes.title,
-      fontWeight: "bold",
-      color: colors.primary,
-      marginBottom: spacing.medium,
-    },
-
     searchRow: {
       flexDirection: stackedLayout ? "column" : "row",
       gap: 8,
@@ -72,12 +68,11 @@ export default function SearchScreen({
     button: {
       backgroundColor: colors.primary,
       minHeight: largeText ? 60 : 48,
-      borderRadius: 8,
+      borderRadius: 16,
       paddingHorizontal: 16,
       paddingVertical: 12,
       alignItems: "center",
       justifyContent: "center",
-      marginBottom: 4,
     },
 
     buttonText: {
@@ -85,12 +80,6 @@ export default function SearchScreen({
       fontSize: fontSizes.body,
       fontWeight: "bold",
       textAlign: "center",
-    },
-
-    source: {
-      color: colors.secondaryText,
-      fontSize: fontSizes.small,
-      marginBottom: spacing.medium,
     },
 
     message: {
@@ -144,19 +133,14 @@ export default function SearchScreen({
 
   return (
     <View style={styles.container}>
-      <Text
-        style={styles.heading}
-        accessibilityRole="header"
-      >
-        Pocket Gallery
-      </Text>
+      <GalleryHeading title="Pocket Gallery" subtitle="Cleveland Museum of Art" />
 
       {/* Search controls */}
 
       <View style={styles.searchRow}>
         <SearchField
           expand={!stackedLayout}
-          placeholder="Search artworks..."
+          placeholder="Artist, title or subject"
           value={query}
           onChangeText={setQuery}
           onSubmit={search}
@@ -175,12 +159,6 @@ export default function SearchScreen({
           </Text>
         </Pressable>
       </View>
-
-      {/* Museum source */}
-
-      <Text style={styles.source}>
-        Source: Cleveland Museum of Art
-      </Text>
 
       {/* Error feedback and recovery */}
 
@@ -229,14 +207,6 @@ export default function SearchScreen({
         </View>
       )}
 
-      {/* Initial search guidance */}
-
-      {!searched && !error && !loading && (
-        <Text style={styles.messageText}>
-          Discover artworks by entering a search keyword.
-        </Text>
-      )}
-
       {/* Empty results */}
 
       {searched &&
@@ -271,6 +241,42 @@ export default function SearchScreen({
 
       <FlatList
         data={artworks}
+        ListEmptyComponent={!searched && !error && !loading ? (
+          <View style={{
+            backgroundColor: colors.walnut, borderRadius: 22, overflow: "hidden",
+            borderColor: colors.border, borderWidth: highContrast ? 2 : 0,
+          }}>
+            <View>
+              <Image
+                source={require("../assets/twilight.jpg")}
+                style={{ width: "100%", aspectRatio: 1.18, maxHeight: 450 }}
+                contentFit="cover"
+                accessible
+                accessibilityLabel="A red sunset above forested mountains and a lake"
+              />
+              <Text style={{
+                position: "absolute", top: 16, left: 16,
+                color: colors.walnut, backgroundColor: colors.gold,
+                fontSize: fontSizes.small, fontWeight: "bold", letterSpacing: 1,
+                paddingHorizontal: 12, paddingVertical: 6, borderRadius: 16,
+              }}>1860</Text>
+            </View>
+            <View style={{ padding: 20, gap: 8 }}>
+              <View style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>
+                <View style={{ height: 1, width: 30, backgroundColor: colors.gold }} />
+                <Text style={{ color: colors.gold, fontSize: fontSizes.small, letterSpacing: 2, flexShrink: 1 }}>
+                  COLLECTION HIGHLIGHT
+                </Text>
+              </View>
+              <Text style={{ fontFamily: serif, fontSize: fontSizes.title, color: "#FFFFFF" }}>
+                Twilight in the <Text style={{ fontStyle: "italic" }}>Wilderness</Text>
+              </Text>
+              <Text style={{ color: colors.gold, fontSize: fontSizes.body }}>
+                Frederic Edwin Church
+              </Text>
+            </View>
+          </View>
+        ) : undefined}
         keyExtractor={(item) => item.id.toString()}
         keyboardShouldPersistTaps="handled"
         contentContainerStyle={styles.listContent}

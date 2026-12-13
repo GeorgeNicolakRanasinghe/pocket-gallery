@@ -9,6 +9,7 @@ import {
 } from "react-native";
 
 import ArtworkCard from "../components/ArtworkCard";
+import GalleryHeading from "../components/GalleryHeading";
 import SearchField from "../components/SearchField";
 import { useState } from "react";
 import { useFavorites } from "../hooks/useFavorites";
@@ -55,13 +56,6 @@ export default function SavedScreen({
       flex: 1,
       backgroundColor: colors.background,
       padding: spacing.medium,
-    },
-
-    heading: {
-      fontSize: fontSizes.title,
-      fontWeight: "bold",
-      color: colors.primary,
-      marginBottom: spacing.small,
     },
 
     count: {
@@ -141,12 +135,7 @@ export default function SavedScreen({
 
   return (
     <View style={styles.container}>
-      <Text
-        style={styles.heading}
-        accessibilityRole="header"
-      >
-        Saved artworks
-      </Text>
+      <GalleryHeading title="Saved artworks" />
 
       {artworks.length > 0 && (
         <View style={{ marginBottom: spacing.small }}>
