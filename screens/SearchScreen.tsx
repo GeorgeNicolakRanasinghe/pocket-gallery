@@ -36,6 +36,7 @@ export default function SearchScreen({
 
   const {
     query,
+    dataSaver,
     setQuery,
     artworks,
     loading,
@@ -276,6 +277,7 @@ export default function SearchScreen({
             ? "artwork"
             : "artworks"}{" "}
           loaded
+          {dataSaver ? " · Data saver on" : ""}
         </Text>
       )}
 

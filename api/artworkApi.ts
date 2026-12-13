@@ -4,17 +4,17 @@ const BASE_URL =
   "https://openaccess-api.clevelandart.org/api/artworks";
 
 export const PAGE_SIZE = 20;
+export const DATA_SAVER_PAGE_SIZE = 5;
 
 export async function searchArtworks(
   query: string,
-  page: number = 1,
+  skip: number,
+  limit: number,
   signal?: AbortSignal
 ): Promise<ArtworkResponse> {
-  const skip = (page - 1) * PAGE_SIZE;
-
   const url =
     `${BASE_URL}/?q=${encodeURIComponent(query)}` +
-    `&limit=${PAGE_SIZE}&skip=${skip}&has_image=1`;
+    `&limit=${limit}&skip=${skip}&has_image=1`;
 
   const response = await fetch(url, { signal });
 

@@ -7,10 +7,11 @@ import {
 } from "react-native";
 
 import { Image } from "expo-image";
-import { useState, useEffect } from "react";
+import { useState } from "react";
 
 import { Artwork } from "../types/artwork";
 import { useAppTheme } from "../hooks/useAppTheme";
+import { useSettings } from "../context/SettingsContext";
 
 interface Props {
   artwork: Artwork;
@@ -38,19 +39,22 @@ export default function ArtworkCard({
 
   const title = artwork.title || "Untitled artwork";
 
-  const imageUrl =
-    artwork.localImageUri ||
-    artwork.images?.web?.url;
+  const { settings, loading: settingsLoading } = useSettings();
+  const remoteUrl = artwork.images?.web?.url;
+  const hideRemote = settingsLoading || settings.dataSaver;
+  const imageUrl = artwork.localImageUri || (hideRemote ? undefined : remoteUrl);
 
   const availableOffline = !!artwork.localImageUri;
 
   const [loading, setLoading] = useState(true);
   const [imageError, setImageError] = useState(false);
 
-  useEffect(() => {
+  const [previousUrl, setPreviousUrl] = useState(imageUrl);
+  if (previousUrl !== imageUrl) {
+    setPreviousUrl(imageUrl);
     setLoading(true);
     setImageError(false);
-  }, [imageUrl]);
+  }
 
   const styles = StyleSheet.create({
     card: {
@@ -188,7 +192,9 @@ export default function ArtworkCard({
           <Text style={styles.placeholderText}>
             {imageError
               ? "Image unavailable"
-              : "No image"}
+              : remoteUrl
+                ? "Data saver · Open details to load image"
+                : "No image"}
           </Text>
         </View>
       )}

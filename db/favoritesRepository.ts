@@ -13,14 +13,14 @@ import {
 
 export async function saveFavorite(
   artwork: Artwork,
-  localImageUri: string | null = null
+  { downloadImage = true }: { downloadImage?: boolean } = {}
 ) {
-  let savedImageUri = localImageUri;
+  let savedImageUri = artwork.localImageUri ?? null;
 
   const imageUrl = artwork.images?.web?.url || null;
 
   if (!localImageExists(savedImageUri)) {
-    savedImageUri = imageUrl
+    savedImageUri = downloadImage && imageUrl
       ? await downloadArtworkImage(artwork.id, imageUrl)
       : null;
   }

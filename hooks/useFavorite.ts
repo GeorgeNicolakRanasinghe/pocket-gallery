@@ -1,5 +1,5 @@
 
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useRef, useCallback } from "react";
 
 import {
   saveFavorite,
@@ -8,8 +8,11 @@ import {
 } from "../db/favoritesRepository";
 
 import { Artwork } from "../types/artwork";
+import { useSettings } from "../context/SettingsContext";
 
 export function useFavorite(artwork: Artwork) {
+  const { settings, loading } = useSettings();
+  const dataSaver = loading || settings.dataSaver;
   const [saved, setSaved] = useState(false);
   const [checking, setChecking] = useState(true);
   const [busy, setBusy] = useState(false);
@@ -21,25 +24,25 @@ export function useFavorite(artwork: Artwork) {
 
   const actionLock = useRef(false);
 
-  async function checkFavorite() {
-    setChecking(true);
-    setError(null);
-
-    try {
-      const result = await getFavoriteArtwork(artwork.id);
-
-      setSaved(result !== null);
-      setLocalImageUri(result?.localImageUri || null);
-    } catch {
-      setError("Unable to check favourite status.");
-    } finally {
-      setChecking(false);
-    }
-  }
+  const readFavorite = useCallback(() => {
+    return getFavoriteArtwork(artwork.id)
+      .then(result => {
+        setSaved(result !== null);
+        setLocalImageUri(result?.localImageUri || null);
+      })
+      .catch(() => setError("Unable to check favourite status."))
+      .finally(() => setChecking(false));
+  }, [artwork.id]);
 
   useEffect(() => {
-    void checkFavorite();
-  }, [artwork.id]);
+    void readFavorite();
+  }, [readFavorite]);
+
+  function checkFavorite() {
+    setChecking(true);
+    setError(null);
+    return readFavorite();
+  }
 
   async function toggleFavorite() {
     if (actionLock.current || checking) return;
@@ -61,7 +64,7 @@ export function useFavorite(artwork: Artwork) {
           "Artwork removed from favourites."
         );
       } else {
-        await saveFavorite(artwork);
+        await saveFavorite(artwork, { downloadImage: !dataSaver });
 
         const result = await getFavoriteArtwork(
           artwork.id
@@ -78,7 +81,9 @@ export function useFavorite(artwork: Artwork) {
           );
         } else if (artwork.images?.web?.url) {
           setMessage(
-            "Artwork saved. Image could not be downloaded."
+            dataSaver
+              ? "Artwork information saved. Data saver skipped the image download."
+              : "Artwork saved. Image could not be downloaded."
           );
         } else {
           setMessage(
@@ -97,6 +102,7 @@ export function useFavorite(artwork: Artwork) {
   }
 
   return {
+    dataSaver,
     saved,
     checking,
     busy,

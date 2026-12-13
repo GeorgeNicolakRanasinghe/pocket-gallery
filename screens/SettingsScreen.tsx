@@ -346,8 +346,9 @@ export default function SettingsScreen() {
                 </Text>
 
                 <Text style={styles.description}>
-                  Reduce mobile data consumption when
-                  exploring artworks.
+                  Show five artworks at a time. Load online images only
+                  on request. Favourites save information only.
+                  Downloaded images remain available offline.
                 </Text>
               </View>
 
@@ -359,7 +360,7 @@ export default function SettingsScreen() {
                     void updateSetting("dataSaver", value);
                   }}
                   accessibilityLabel="Data saver"
-                  accessibilityHint="Reduces internet data usage"
+                  accessibilityHint="Loads five results at a time and stops automatic image downloads"
                   trackColor={{
                     false: highContrast
                       ? "#777777"

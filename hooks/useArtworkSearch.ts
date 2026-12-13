@@ -1,13 +1,17 @@
 import { useState, useRef, useEffect } from "react";
 import { Artwork } from "../types/artwork";
-import { searchArtworks, PAGE_SIZE } from "../api/artworkApi";
+import { searchArtworks, PAGE_SIZE, DATA_SAVER_PAGE_SIZE } from "../api/artworkApi";
+import { useSettings } from "../context/SettingsContext";
 
 export function useArtworkSearch() {
+  const { settings, loading: settingsLoading } = useSettings();
+  const dataSaver = settingsLoading || settings.dataSaver;
+  const limit = dataSaver ? DATA_SAVER_PAGE_SIZE : PAGE_SIZE;
   const [query, setQuery] = useState("");
   const [artworks, setArtworks] = useState<Artwork[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [page, setPage] = useState(1);
+  const [offset, setOffset] = useState(0);
   const [hasMore, setHasMore] = useState(false);
   const [searched, setSearched] = useState(false);
 
@@ -20,7 +24,7 @@ export function useArtworkSearch() {
 
   async function loadArtworks(
     searchQuery: string,
-    nextPage: number
+    skip: number
   ) {
     controller.current?.abort();
 
@@ -31,42 +35,33 @@ export function useArtworkSearch() {
     setError(null);
     setSearched(true);
 
-    if (nextPage === 1) {
+    if (skip === 0) {
       setArtworks([]);
       setHasMore(false);
-      setPage(1);
+      setOffset(0);
     }
 
     try {
       const result = await searchArtworks(
         searchQuery,
-        nextPage,
+        skip,
+        limit,
         request.signal
       );
 
       if (request.signal.aborted) return;
 
       setArtworks(previous => {
-  const combined =
-    nextPage === 1
-      ? result.data
-      : [...previous, ...result.data];
+        const combined = skip === 0 ? result.data : [...previous, ...result.data];
+        return Array.from(
+          new Map(combined.map(artwork => [artwork.id, artwork])).values()
+        );
+      });
 
-  const uniqueArtworks = Array.from(
-    new Map(
-      combined.map(artwork => [artwork.id, artwork])
-    ).values()
-  );
-
-  return uniqueArtworks;
-});
-
-      setPage(nextPage);
-
-      setHasMore(
-        nextPage * PAGE_SIZE < result.info.total &&
-        result.data.length > 0
-      );
+      // Count API rows before deduplication so changing page size keeps our place.
+      const nextOffset = skip + result.data.length;
+      setOffset(nextOffset);
+      setHasMore(nextOffset < result.info.total && result.data.length > 0);
     } catch {
       if (!request.signal.aborted) {
         setError(
@@ -91,16 +86,17 @@ export function useArtworkSearch() {
     }
 
     activeQuery.current = value;
-    loadArtworks(value, 1);
+    loadArtworks(value, 0);
   }
 
   function loadMore() {
     if (!loading && hasMore) {
-      loadArtworks(activeQuery.current, page + 1);
+      loadArtworks(activeQuery.current, offset);
     }
   }
 
   return {
+    dataSaver,
     query,
     setQuery,
     artworks,

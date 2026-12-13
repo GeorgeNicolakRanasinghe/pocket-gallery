@@ -9,7 +9,7 @@ import {
 } from "react-native";
 
 import { Image } from "expo-image";
-import { useState, useEffect } from "react";
+import { useState } from "react";
 
 import { Artwork } from "../types/artwork";
 import { useFavorite } from "../hooks/useFavorite";
@@ -41,9 +41,11 @@ export default function ArtworkDetailScreen({
 
   const [loading, setLoading] = useState(true);
   const [imageError, setImageError] = useState(false);
+  const [imageRequested, setImageRequested] = useState(false);
 
   const {
     saved,
+    dataSaver,
     checking,
     busy,
     error,
@@ -59,16 +61,19 @@ export default function ArtworkDetailScreen({
     artwork.creators?.[0]?.description ||
     "Unknown artist";
 
-  const imageUrl =
-    localImageUri ||
-    artwork.images?.web?.url;
+  const remoteUrl = artwork.images?.web?.url;
+  const imageUrl = localImageUri ||
+    (!dataSaver || imageRequested ? remoteUrl : undefined);
+  const canLoadImage = !imageUrl && !!remoteUrl && !checking;
 
   const availableOffline = !!localImageUri;
 
-  useEffect(() => {
+  const [previousUrl, setPreviousUrl] = useState(imageUrl);
+  if (previousUrl !== imageUrl) {
+    setPreviousUrl(imageUrl);
     setLoading(true);
     setImageError(false);
-  }, [imageUrl]);
+  }
 
   function handleFavoritePress() {
     if (saved) {
@@ -408,22 +413,28 @@ export default function ArtworkDetailScreen({
               accessibilityLiveRegion="polite"
             >
               {imageError
-                ? "Image unavailable"
-                : "No image available"}
+                ? "Image unavailable. Please try again."
+                : !remoteUrl
+                  ? "No image available"
+                  : checking
+                    ? "Checking for a saved image..."
+                    : "Data saver is on. Loading this image may use mobile data."}
             </Text>
 
-            {imageError && (
+            {(canLoadImage || imageError) && (
               <Pressable
                 style={styles.backButton}
                 accessibilityRole="button"
-                accessibilityLabel="Retry loading artwork image"
+                accessibilityLabel={imageError ? "Retry loading artwork image" : "Load image"}
+                accessibilityHint={localImageUri ? "Opens the saved image" : "May use mobile data"}
                 onPress={() => {
+                  if (canLoadImage) setImageRequested(true);
                   setLoading(true);
                   setImageError(false);
                 }}
               >
                 <Text style={styles.backText}>
-                  Retry image
+                  {imageError ? "Retry image" : "Load image"}
                 </Text>
               </Pressable>
             )}
@@ -504,7 +515,9 @@ export default function ArtworkDetailScreen({
               accessibilityHint={
                 saved
                   ? "Removes the artwork after confirmation"
-                  : "Saves artwork information and downloads its image when available"
+                  : dataSaver
+                    ? "Saves artwork information without downloading the image"
+                    : "Saves artwork information and downloads its image when available"
               }
               accessibilityState={{
                 disabled: busy,
