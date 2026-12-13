@@ -1,4 +1,3 @@
-
 import {
   View,
   Text,
@@ -11,7 +10,7 @@ import {
 } from "react-native";
 
 import { useSettings } from "../context/SettingsContext";
-import { colors, spacing, fontSizes } from "../theme/theme";
+import { useAppTheme } from "../hooks/useAppTheme";
 
 export default function SettingsScreen() {
   const {
@@ -23,6 +22,15 @@ export default function SettingsScreen() {
     resetSettings,
     reloadSettings,
   } = useSettings();
+
+  const {
+    colors,
+    spacing,
+    fontSizes,
+    buttonText,
+    largeText,
+    highContrast,
+  } = useAppTheme();
 
   function handleReset() {
     Alert.alert(
@@ -43,6 +51,156 @@ export default function SettingsScreen() {
       ]
     );
   }
+
+  const styles = StyleSheet.create({
+    container: {
+      flex: 1,
+      backgroundColor: colors.background,
+    },
+
+    content: {
+      padding: spacing.medium,
+      paddingBottom: spacing.large,
+    },
+
+    title: {
+      fontSize: fontSizes.title,
+      fontWeight: "bold",
+      color: colors.text,
+      marginBottom: spacing.small,
+    },
+
+    subtitle: {
+      fontSize: fontSizes.body,
+      color: colors.secondaryText,
+      marginBottom: spacing.large,
+    },
+
+    section: {
+      backgroundColor: colors.surface,
+      borderWidth: highContrast ? 2 : 1,
+      borderColor: colors.border,
+      borderRadius: 10,
+      padding: spacing.medium,
+      marginBottom: spacing.medium,
+    },
+
+    sectionTitle: {
+      fontSize: fontSizes.subtitle,
+      fontWeight: "bold",
+      color: colors.primary,
+      marginBottom: spacing.medium,
+    },
+
+    settingRow: {
+      flexDirection: largeText ? "column" : "row",
+      alignItems: largeText ? "flex-start" : "center",
+      minHeight: 64,
+      gap: 12,
+    },
+
+    settingInformation: {
+      flex: largeText ? 0 : 1,
+      width: largeText ? "100%" : undefined,
+    },
+
+    settingTitle: {
+      fontSize: fontSizes.body,
+      fontWeight: "bold",
+      color: colors.text,
+      marginBottom: 5,
+    },
+
+    description: {
+      fontSize: fontSizes.body,
+      color: colors.secondaryText,
+      marginBottom: spacing.small,
+    },
+
+    divider: {
+      height: highContrast ? 2 : 1,
+      backgroundColor: colors.border,
+      marginVertical: spacing.medium,
+    },
+
+    loadingContainer: {
+      alignItems: "center",
+      justifyContent: "center",
+      padding: spacing.medium,
+      gap: 10,
+    },
+
+    errorContainer: {
+      borderWidth: highContrast ? 2 : 1,
+      borderColor: colors.error,
+      borderRadius: 8,
+      padding: spacing.medium,
+      marginBottom: spacing.medium,
+    },
+
+    errorText: {
+      color: colors.error,
+      fontSize: fontSizes.body,
+      marginBottom: spacing.small,
+    },
+
+    primaryButton: {
+      backgroundColor: colors.primary,
+      borderRadius: 8,
+      minHeight: largeText ? 60 : 48,
+      padding: 12,
+      alignItems: "center",
+      justifyContent: "center",
+    },
+
+    buttonText: {
+      color: buttonText,
+      fontSize: fontSizes.body,
+      fontWeight: "bold",
+      textAlign: "center",
+    },
+
+    resetButton: {
+      borderWidth: highContrast ? 2 : 1,
+      borderColor: colors.error,
+      borderRadius: 8,
+      minHeight: largeText ? 60 : 48,
+      padding: 12,
+      marginTop: spacing.small,
+      justifyContent: "center",
+      alignItems: "center",
+    },
+
+    resetButtonText: {
+      color: colors.error,
+      fontSize: fontSizes.body,
+      fontWeight: "bold",
+      textAlign: "center",
+    },
+
+    disabledButton: {
+      opacity: 0.6,
+    },
+
+    source: {
+      fontSize: fontSizes.small,
+      color: colors.secondaryText,
+      marginTop: spacing.small,
+    },
+
+    settingStatus: {
+      fontSize: fontSizes.small,
+      color: colors.text,
+      fontWeight: "bold",
+    },
+
+    switchContainer: {
+      alignItems: "center",
+      justifyContent: "center",
+      minWidth: 48,
+      minHeight: 48,
+    },
+  });
 
   return (
     <ScrollView
@@ -95,20 +253,35 @@ export default function SettingsScreen() {
                 </Text>
               </View>
 
-              <Switch
-                value={settings.largeText}
-                disabled={saving}
-                onValueChange={(value) => {
-                  void updateSetting("largeText", value);
-                }}
-                accessibilityLabel="Large text"
-                accessibilityHint="Increases application text size"
-                trackColor={{
-                  false: colors.border,
-                  true: colors.primary,
-                }}
-                thumbColor="#FFFFFF"
-              />
+              <View style={styles.switchContainer}>
+                <Switch
+                  value={settings.largeText}
+                  disabled={saving}
+                  onValueChange={(value) => {
+                    void updateSetting("largeText", value);
+                  }}
+                  accessibilityLabel="Large text"
+                  accessibilityHint="Increases application text size"
+                  trackColor={{
+                    false: highContrast
+                      ? "#777777"
+                      : colors.border,
+                    true: colors.primary,
+                  }}
+                  thumbColor={
+                    highContrast && settings.largeText
+                      ? "#000000"
+                      : "#FFFFFF"
+                  }
+                />
+
+                <Text
+                  style={styles.settingStatus}
+                  accessible={false}
+                >
+                  {settings.largeText ? "On" : "Off"}
+                </Text>
+              </View>
             </View>
 
             <View style={styles.divider} />
@@ -124,20 +297,35 @@ export default function SettingsScreen() {
                 </Text>
               </View>
 
-              <Switch
-                value={settings.highContrast}
-                disabled={saving}
-                onValueChange={(value) => {
-                  void updateSetting("highContrast", value);
-                }}
-                accessibilityLabel="High contrast"
-                accessibilityHint="Improves interface contrast"
-                trackColor={{
-                  false: colors.border,
-                  true: colors.primary,
-                }}
-                thumbColor="#FFFFFF"
-              />
+              <View style={styles.switchContainer}>
+                <Switch
+                  value={settings.highContrast}
+                  disabled={saving}
+                  onValueChange={(value) => {
+                    void updateSetting("highContrast", value);
+                  }}
+                  accessibilityLabel="High contrast"
+                  accessibilityHint="Improves interface contrast"
+                  trackColor={{
+                    false: highContrast
+                      ? "#777777"
+                      : colors.border,
+                    true: colors.primary,
+                  }}
+                  thumbColor={
+                    highContrast && settings.highContrast
+                      ? "#000000"
+                      : "#FFFFFF"
+                  }
+                />
+
+                <Text
+                  style={styles.settingStatus}
+                  accessible={false}
+                >
+                  {settings.highContrast ? "On" : "Off"}
+                </Text>
+              </View>
             </View>
           </View>
 
@@ -163,20 +351,35 @@ export default function SettingsScreen() {
                 </Text>
               </View>
 
-              <Switch
-                value={settings.dataSaver}
-                disabled={saving}
-                onValueChange={(value) => {
-                  void updateSetting("dataSaver", value);
-                }}
-                accessibilityLabel="Data saver"
-                accessibilityHint="Reduces internet data usage"
-                trackColor={{
-                  false: colors.border,
-                  true: colors.primary,
-                }}
-                thumbColor="#FFFFFF"
-              />
+              <View style={styles.switchContainer}>
+                <Switch
+                  value={settings.dataSaver}
+                  disabled={saving}
+                  onValueChange={(value) => {
+                    void updateSetting("dataSaver", value);
+                  }}
+                  accessibilityLabel="Data saver"
+                  accessibilityHint="Reduces internet data usage"
+                  trackColor={{
+                    false: highContrast
+                      ? "#777777"
+                      : colors.border,
+                    true: colors.primary,
+                  }}
+                  thumbColor={
+                    highContrast && settings.dataSaver
+                      ? "#000000"
+                      : "#FFFFFF"
+                  }
+                />
+
+                <Text
+                  style={styles.settingStatus}
+                  accessible={false}
+                >
+                  {settings.dataSaver ? "On" : "Off"}
+                </Text>
+              </View>
             </View>
           </View>
 
@@ -277,139 +480,3 @@ export default function SettingsScreen() {
     </ScrollView>
   );
 }
-
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: colors.background,
-  },
-
-  content: {
-    padding: spacing.medium,
-    paddingBottom: spacing.large,
-  },
-
-  title: {
-    fontSize: fontSizes.title,
-    fontWeight: "bold",
-    color: colors.text,
-    marginBottom: spacing.small,
-  },
-
-  subtitle: {
-    fontSize: fontSizes.body,
-    color: colors.secondaryText,
-    marginBottom: spacing.large,
-  },
-
-  section: {
-    backgroundColor: colors.surface,
-    borderWidth: 1,
-    borderColor: colors.border,
-    borderRadius: 10,
-    padding: spacing.medium,
-    marginBottom: spacing.medium,
-  },
-
-  sectionTitle: {
-    fontSize: fontSizes.subtitle,
-    fontWeight: "bold",
-    color: colors.primary,
-    marginBottom: spacing.medium,
-  },
-
-  settingRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    minHeight: 64,
-    gap: 12,
-  },
-
-  settingInformation: {
-    flex: 1,
-  },
-
-  settingTitle: {
-    fontSize: fontSizes.body,
-    fontWeight: "bold",
-    color: colors.text,
-    marginBottom: 5,
-  },
-
-  description: {
-    fontSize: fontSizes.body,
-    color: colors.secondaryText,
-    marginBottom: spacing.small,
-  },
-
-  divider: {
-    height: 1,
-    backgroundColor: colors.border,
-    marginVertical: spacing.medium,
-  },
-
-  loadingContainer: {
-    alignItems: "center",
-    justifyContent: "center",
-    padding: spacing.medium,
-    gap: 10,
-  },
-
-  errorContainer: {
-    borderWidth: 1,
-    borderColor: colors.error,
-    borderRadius: 8,
-    padding: spacing.medium,
-    marginBottom: spacing.medium,
-  },
-
-  errorText: {
-    color: colors.error,
-    fontSize: fontSizes.body,
-    marginBottom: spacing.small,
-  },
-
-  primaryButton: {
-    backgroundColor: colors.primary,
-    borderRadius: 8,
-    minHeight: 48,
-    padding: 12,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-
-  buttonText: {
-    color: "#FFFFFF",
-    fontSize: fontSizes.body,
-    fontWeight: "bold",
-    textAlign: "center",
-  },
-
-  resetButton: {
-    borderWidth: 1,
-    borderColor: colors.error,
-    borderRadius: 8,
-    minHeight: 48,
-    padding: 12,
-    marginTop: spacing.small,
-    justifyContent: "center",
-    alignItems: "center",
-  },
-
-  resetButtonText: {
-    color: colors.error,
-    fontSize: fontSizes.body,
-    fontWeight: "bold",
-    textAlign: "center",
-  },
-
-  disabledButton: {
-    opacity: 0.6,
-  },
-
-  source: {
-    fontSize: fontSizes.small,
-    color: colors.secondaryText,
-    marginTop: spacing.small,
-  },
-});

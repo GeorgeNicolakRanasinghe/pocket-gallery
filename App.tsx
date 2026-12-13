@@ -1,4 +1,3 @@
-
 import { useState, useEffect } from "react";
 
 import {
@@ -21,14 +20,13 @@ import BottomNavigation, {
   Tab,
 } from "./components/BottomNavigation";
 
-import {
-  SettingsProvider,
-} from "./context/SettingsContext";
-
+import { SettingsProvider } from "./context/SettingsContext";
+import { useAppTheme } from "./hooks/useAppTheme";
 import { Artwork } from "./types/artwork";
-import { colors } from "./theme/theme";
 
 function GalleryApp() {
+  const { colors, highContrast } = useAppTheme();
+
   const [activeTab, setActiveTab] =
     useState<Tab>("search");
 
@@ -75,8 +73,17 @@ function GalleryApp() {
   }
 
   return (
-    <SafeAreaView style={styles.container}>
-      <StatusBar style="dark" />
+    <SafeAreaView
+      style={[
+        styles.container,
+        {
+          backgroundColor: colors.background,
+        },
+      ]}
+    >
+      <StatusBar
+        style={highContrast ? "light" : "dark"}
+      />
 
       {/* Search screen */}
 
@@ -177,7 +184,6 @@ export default function App() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: colors.background,
 
     paddingTop:
       Platform.OS === "android"

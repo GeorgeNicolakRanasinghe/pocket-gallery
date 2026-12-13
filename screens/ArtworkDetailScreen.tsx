@@ -1,4 +1,3 @@
-
 import {
   View,
   Text,
@@ -14,7 +13,7 @@ import { useState, useEffect } from "react";
 
 import { Artwork } from "../types/artwork";
 import { useFavorite } from "../hooks/useFavorite";
-import { colors, spacing, fontSizes } from "../theme/theme";
+import { useAppTheme } from "../hooks/useAppTheme";
 
 interface Props {
   artwork: Artwork;
@@ -27,6 +26,19 @@ export default function ArtworkDetailScreen({
   onBack,
   backLabel = "Search",
 }: Props) {
+  const {
+    colors,
+    spacing,
+    fontSizes,
+    buttonText,
+    largeText,
+    highContrast,
+    successText,
+    successBackground,
+    successBorder,
+    warningText,
+  } = useAppTheme();
+
   const [loading, setLoading] = useState(true);
   const [imageError, setImageError] = useState(false);
 
@@ -82,10 +94,248 @@ export default function ArtworkDetailScreen({
     }
   }
 
+  const styles = StyleSheet.create({
+    container: {
+      flex: 1,
+      backgroundColor: colors.background,
+      padding: spacing.medium,
+    },
+
+    content: {
+      paddingBottom: spacing.large,
+    },
+
+    backButton: {
+      backgroundColor: colors.primary,
+      minHeight: largeText ? 60 : 48,
+      paddingHorizontal: 16,
+      paddingVertical: 12,
+      borderRadius: 8,
+      justifyContent: "center",
+      alignItems: "center",
+      marginBottom: spacing.medium,
+    },
+
+    backText: {
+      color: buttonText,
+      fontSize: fontSizes.body,
+      fontWeight: "bold",
+      textAlign: "center",
+    },
+
+    title: {
+      fontSize: fontSizes.title,
+      fontWeight: "bold",
+      color: colors.text,
+      marginBottom: spacing.small,
+    },
+
+    artist: {
+      fontSize: fontSizes.subtitle,
+      color: colors.secondaryText,
+      marginBottom: spacing.medium,
+    },
+
+    imageContainer: {
+      width: "100%",
+      height: 320,
+      borderRadius: 10,
+      overflow: "hidden",
+      backgroundColor: colors.surface,
+      marginBottom: spacing.medium,
+      borderWidth: highContrast ? 2 : 1,
+      borderColor: colors.border,
+    },
+
+    image: {
+      width: "100%",
+      height: "100%",
+    },
+
+    loadingOverlay: {
+      position: "absolute",
+      top: 0,
+      bottom: 0,
+      left: 0,
+      right: 0,
+      justifyContent: "center",
+      alignItems: "center",
+      backgroundColor: colors.surface,
+      padding: spacing.medium,
+      gap: 8,
+    },
+
+    loadingText: {
+      color: colors.text,
+      fontSize: fontSizes.body,
+      textAlign: "center",
+    },
+
+    placeholder: {
+      minHeight: 200,
+      backgroundColor: colors.surface,
+      borderRadius: 10,
+      borderWidth: highContrast ? 2 : 1,
+      borderColor: colors.border,
+      justifyContent: "center",
+      alignItems: "center",
+      padding: spacing.medium,
+      marginBottom: spacing.medium,
+      gap: 8,
+    },
+
+    offlineSection: {
+      backgroundColor: successBackground,
+      borderColor: successBorder,
+      borderWidth: highContrast ? 2 : 1,
+      borderRadius: 10,
+      padding: spacing.medium,
+      marginBottom: spacing.medium,
+    },
+
+    offlineTitle: {
+      fontSize: fontSizes.subtitle,
+      fontWeight: "bold",
+      color: successText,
+      marginBottom: spacing.small,
+    },
+
+    offlineText: {
+      color: successText,
+      fontSize: fontSizes.body,
+      marginBottom: 4,
+    },
+
+    offlineWarning: {
+      color: warningText,
+      fontSize: fontSizes.body,
+      marginTop: 4,
+    },
+
+    favoriteSection: {
+      marginBottom: spacing.medium,
+    },
+
+    favoriteButton: {
+      backgroundColor: colors.primary,
+      minHeight: largeText ? 64 : 52,
+      borderRadius: 8,
+      paddingHorizontal: 16,
+      paddingVertical: 14,
+      justifyContent: "center",
+      alignItems: "center",
+    },
+
+    removeButton: {
+      backgroundColor: highContrast
+        ? colors.surface
+        : "#B91C1C",
+      borderWidth: highContrast ? 2 : 0,
+      borderColor: colors.primary,
+    },
+
+    disabledButton: {
+      opacity: 0.6,
+    },
+
+    favoriteButtonText: {
+      color: buttonText,
+      fontSize: fontSizes.body,
+      fontWeight: "bold",
+      textAlign: "center",
+    },
+
+    removeButtonText: {
+      color: highContrast
+        ? colors.primary
+        : "#FFFFFF",
+    },
+
+    busyContainer: {
+      flexDirection: largeText ? "column" : "row",
+      flexWrap: "wrap",
+      alignItems: "center",
+      justifyContent: "center",
+      gap: 8,
+      width: "100%",
+    },
+
+    favoriteLoading: {
+      alignItems: "center",
+      padding: spacing.medium,
+      gap: 8,
+    },
+
+    successMessage: {
+      color: successText,
+      fontSize: fontSizes.body,
+      textAlign: "center",
+      marginTop: spacing.small,
+      padding: spacing.small,
+      borderRadius: 8,
+      backgroundColor: successBackground,
+      borderWidth: 1,
+      borderColor: successBorder,
+    },
+
+    errorMessage: {
+      color: colors.error,
+      fontSize: fontSizes.body,
+      textAlign: "center",
+      marginTop: spacing.small,
+      padding: spacing.small,
+      borderWidth: highContrast ? 2 : 1,
+      borderColor: colors.error,
+      borderRadius: 8,
+    },
+
+    section: {
+      backgroundColor: colors.surface,
+      padding: spacing.medium,
+      borderRadius: 10,
+      borderWidth: highContrast ? 2 : 1,
+      borderColor: colors.border,
+      marginBottom: spacing.medium,
+    },
+
+    sectionTitle: {
+      fontSize: fontSizes.subtitle,
+      fontWeight: "bold",
+      color: colors.primary,
+      marginBottom: spacing.medium,
+    },
+
+    label: {
+      fontSize: fontSizes.body,
+      fontWeight: "bold",
+      color: colors.text,
+      marginTop: spacing.small,
+    },
+
+    body: {
+      fontSize: fontSizes.body,
+      color: colors.text,
+      marginBottom: spacing.small,
+    },
+
+    source: {
+      fontSize: fontSizes.small,
+      color: colors.secondaryText,
+      textAlign: "center",
+      marginTop: spacing.medium,
+    },
+  });
+
   return (
     <View style={styles.container}>
+
+      {/* Back navigation */}
+
       <Pressable
-        style={styles.backButton}
+        style={[
+          styles.backButton,
+          busy && styles.disabledButton,
+        ]}
         onPress={onBack}
         disabled={busy}
         accessibilityRole="button"
@@ -93,7 +343,7 @@ export default function ArtworkDetailScreen({
         accessibilityState={{ disabled: busy }}
       >
         <Text style={styles.backText}>
-          ← Back to {backLabel}
+          {"\u2190"} Back to {backLabel}
         </Text>
       </Pressable>
 
@@ -101,6 +351,9 @@ export default function ArtworkDetailScreen({
         contentContainerStyle={styles.content}
         showsVerticalScrollIndicator={true}
       >
+
+        {/* Artwork title and artist */}
+
         <Text
           style={styles.title}
           accessibilityRole="header"
@@ -111,6 +364,8 @@ export default function ArtworkDetailScreen({
         <Text style={styles.artist}>
           {artist}
         </Text>
+
+        {/* Artwork image */}
 
         {imageUrl && !imageError ? (
           <View style={styles.imageContainer}>
@@ -137,7 +392,10 @@ export default function ArtworkDetailScreen({
                   color={colors.primary}
                 />
 
-                <Text style={styles.body}>
+                <Text
+                  style={styles.loadingText}
+                  accessibilityLiveRegion="polite"
+                >
                   Loading image...
                 </Text>
               </View>
@@ -145,7 +403,10 @@ export default function ArtworkDetailScreen({
           </View>
         ) : (
           <View style={styles.placeholder}>
-            <Text style={styles.body}>
+            <Text
+              style={styles.loadingText}
+              accessibilityLiveRegion="polite"
+            >
               {imageError
                 ? "Image unavailable"
                 : "No image available"}
@@ -155,6 +416,7 @@ export default function ArtworkDetailScreen({
               <Pressable
                 style={styles.backButton}
                 accessibilityRole="button"
+                accessibilityLabel="Retry loading artwork image"
                 onPress={() => {
                   setLoading(true);
                   setImageError(false);
@@ -174,18 +436,18 @@ export default function ArtworkDetailScreen({
           <View style={styles.offlineSection}>
             <Text
               style={styles.offlineTitle}
-              accessibilityLiveRegion="polite"
+              accessibilityRole="header"
             >
               Offline availability
             </Text>
 
             <Text style={styles.offlineText}>
-              ✓ Artwork information saved offline
+              {"\u2713"} Artwork information saved offline
             </Text>
 
             {availableOffline && !imageError ? (
               <Text style={styles.offlineText}>
-                ✓ Image available offline
+                {"\u2713"} Image available offline
               </Text>
             ) : (
               <Text style={styles.offlineWarning}>
@@ -206,7 +468,10 @@ export default function ArtworkDetailScreen({
                 color={colors.primary}
               />
 
-              <Text style={styles.body}>
+              <Text
+                style={styles.loadingText}
+                accessibilityLiveRegion="polite"
+              >
                 Checking favourite status...
               </Text>
             </View>
@@ -215,6 +480,7 @@ export default function ArtworkDetailScreen({
               style={styles.favoriteButton}
               onPress={checkFavorite}
               accessibilityRole="button"
+              accessibilityLabel="Retry checking favourite status"
             >
               <Text style={styles.favoriteButtonText}>
                 Retry favourite status
@@ -235,6 +501,11 @@ export default function ArtworkDetailScreen({
                   ? "Remove from favourites"
                   : "Save to favourites"
               }
+              accessibilityHint={
+                saved
+                  ? "Removes the artwork after confirmation"
+                  : "Saves artwork information and downloads its image when available"
+              }
               accessibilityState={{
                 disabled: busy,
                 busy: busy,
@@ -242,23 +513,43 @@ export default function ArtworkDetailScreen({
             >
               {busy ? (
                 <View style={styles.busyContainer}>
-                  <ActivityIndicator color="#FFFFFF" />
+                  <ActivityIndicator
+                    color={
+                      saved
+                        ? highContrast
+                          ? colors.primary
+                          : "#FFFFFF"
+                        : buttonText
+                    }
+                  />
 
-                  <Text style={styles.favoriteButtonText}>
+                  <Text
+                    style={[
+                      styles.favoriteButtonText,
+                      saved && styles.removeButtonText,
+                    ]}
+                  >
                     {saved
                       ? "Removing artwork..."
                       : "Saving artwork..."}
                   </Text>
                 </View>
               ) : (
-                <Text style={styles.favoriteButtonText}>
+                <Text
+                  style={[
+                    styles.favoriteButtonText,
+                    saved && styles.removeButtonText,
+                  ]}
+                >
                   {saved
-                    ? "♥ Remove from favourites"
-                    : "♡ Save to favourites"}
+                    ? "\u2665 Remove from favourites"
+                    : "\u2661 Save to favourites"}
                 </Text>
               )}
             </Pressable>
           )}
+
+          {/* Success feedback */}
 
           {message && (
             <Text
@@ -268,6 +559,8 @@ export default function ArtworkDetailScreen({
               {message}
             </Text>
           )}
+
+          {/* Error feedback */}
 
           {error && (
             <Text
@@ -282,24 +575,41 @@ export default function ArtworkDetailScreen({
         {/* Artwork information */}
 
         <View style={styles.section}>
-          <Text style={styles.sectionTitle}>
+          <Text
+            style={styles.sectionTitle}
+            accessibilityRole="header"
+          >
             Artwork information
           </Text>
 
-          <Text style={styles.label}>Artist</Text>
-          <Text style={styles.body}>{artist}</Text>
+          <Text style={styles.label}>
+            Artist
+          </Text>
 
-          <Text style={styles.label}>Creation date</Text>
+          <Text style={styles.body}>
+            {artist}
+          </Text>
+
+          <Text style={styles.label}>
+            Creation date
+          </Text>
+
           <Text style={styles.body}>
             {artwork.creation_date || "Date unknown"}
           </Text>
 
-          <Text style={styles.label}>Artwork type</Text>
+          <Text style={styles.label}>
+            Artwork type
+          </Text>
+
           <Text style={styles.body}>
             {artwork.type || "Type unknown"}
           </Text>
 
-          <Text style={styles.label}>Culture</Text>
+          <Text style={styles.label}>
+            Culture
+          </Text>
+
           <Text style={styles.body}>
             {artwork.culture?.length
               ? artwork.culture.join(", ")
@@ -310,7 +620,10 @@ export default function ArtworkDetailScreen({
         {/* Artwork description */}
 
         <View style={styles.section}>
-          <Text style={styles.sectionTitle}>
+          <Text
+            style={styles.sectionTitle}
+            accessibilityRole="header"
+          >
             About this artwork
           </Text>
 
@@ -320,209 +633,13 @@ export default function ArtworkDetailScreen({
           </Text>
         </View>
 
+        {/* Museum source */}
+
         <Text style={styles.source}>
           Source: Cleveland Museum of Art
         </Text>
+
       </ScrollView>
     </View>
   );
 }
-
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: colors.background,
-    padding: spacing.medium,
-  },
-
-  content: {
-    paddingBottom: spacing.large,
-  },
-
-  backButton: {
-    backgroundColor: colors.primary,
-    minHeight: 48,
-    paddingHorizontal: 16,
-    paddingVertical: 12,
-    borderRadius: 8,
-    justifyContent: "center",
-    alignItems: "center",
-    marginBottom: spacing.medium,
-  },
-
-  backText: {
-    color: "#FFFFFF",
-    fontSize: fontSizes.body,
-    fontWeight: "bold",
-    textAlign: "center",
-  },
-
-  title: {
-    fontSize: fontSizes.title,
-    fontWeight: "bold",
-    color: colors.text,
-    marginBottom: spacing.small,
-  },
-
-  artist: {
-    fontSize: fontSizes.subtitle,
-    color: colors.secondaryText,
-    marginBottom: spacing.medium,
-  },
-
-  imageContainer: {
-    width: "100%",
-    height: 320,
-    borderRadius: 10,
-    overflow: "hidden",
-    backgroundColor: colors.surface,
-    marginBottom: spacing.medium,
-  },
-
-  image: {
-    width: "100%",
-    height: "100%",
-  },
-
-  loadingOverlay: {
-    position: "absolute",
-    top: 0,
-    bottom: 0,
-    left: 0,
-    right: 0,
-    justifyContent: "center",
-    alignItems: "center",
-    gap: 8,
-  },
-
-  placeholder: {
-    minHeight: 200,
-    backgroundColor: colors.surface,
-    borderRadius: 10,
-    justifyContent: "center",
-    alignItems: "center",
-    padding: spacing.medium,
-    marginBottom: spacing.medium,
-  },
-
-  offlineSection: {
-    backgroundColor: "#F0FDF4",
-    borderColor: "#86EFAC",
-    borderWidth: 1,
-    borderRadius: 10,
-    padding: spacing.medium,
-    marginBottom: spacing.medium,
-  },
-
-  offlineTitle: {
-    fontSize: fontSizes.subtitle,
-    fontWeight: "bold",
-    color: "#166534",
-    marginBottom: spacing.small,
-  },
-
-  offlineText: {
-    color: "#166534",
-    fontSize: fontSizes.body,
-    marginBottom: 4,
-  },
-
-  offlineWarning: {
-    color: "#92400E",
-    fontSize: fontSizes.body,
-    marginTop: 4,
-  },
-
-  favoriteSection: {
-    marginBottom: spacing.medium,
-  },
-
-  favoriteButton: {
-    backgroundColor: colors.primary,
-    minHeight: 52,
-    borderRadius: 8,
-    paddingHorizontal: 16,
-    paddingVertical: 14,
-    justifyContent: "center",
-    alignItems: "center",
-  },
-
-  removeButton: {
-    backgroundColor: "#B91C1C",
-  },
-
-  disabledButton: {
-    opacity: 0.6,
-  },
-
-  favoriteButtonText: {
-    color: "#FFFFFF",
-    fontSize: fontSizes.body,
-    fontWeight: "bold",
-    textAlign: "center",
-  },
-
-  busyContainer: {
-    flexDirection: "row",
-    flexWrap: "wrap",
-    alignItems: "center",
-    justifyContent: "center",
-    gap: 8,
-  },
-
-  favoriteLoading: {
-    alignItems: "center",
-    padding: spacing.medium,
-    gap: 8,
-  },
-
-  successMessage: {
-    color: "#166534",
-    fontSize: fontSizes.body,
-    textAlign: "center",
-    marginTop: spacing.small,
-  },
-
-  errorMessage: {
-    color: colors.error,
-    fontSize: fontSizes.body,
-    textAlign: "center",
-    marginTop: spacing.small,
-  },
-
-  section: {
-    backgroundColor: colors.surface,
-    padding: spacing.medium,
-    borderRadius: 10,
-    borderWidth: 1,
-    borderColor: colors.border,
-    marginBottom: spacing.medium,
-  },
-
-  sectionTitle: {
-    fontSize: fontSizes.subtitle,
-    fontWeight: "bold",
-    color: colors.primary,
-    marginBottom: spacing.medium,
-  },
-
-  label: {
-    fontSize: fontSizes.body,
-    fontWeight: "bold",
-    color: colors.text,
-    marginTop: spacing.small,
-  },
-
-  body: {
-    fontSize: fontSizes.body,
-    color: colors.text,
-    marginBottom: spacing.small,
-  },
-
-  source: {
-    fontSize: fontSizes.small,
-    color: colors.secondaryText,
-    textAlign: "center",
-    marginTop: spacing.medium,
-  },
-});

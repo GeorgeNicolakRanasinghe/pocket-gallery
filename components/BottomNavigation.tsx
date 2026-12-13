@@ -1,4 +1,3 @@
-
 import {
   View,
   Text,
@@ -6,11 +5,7 @@ import {
   StyleSheet,
 } from "react-native";
 
-import {
-  colors,
-  spacing,
-  fontSizes,
-} from "../theme/theme";
+import { useAppTheme } from "../hooks/useAppTheme";
 
 export type Tab = "search" | "saved" | "settings";
 
@@ -45,8 +40,62 @@ export default function BottomNavigation({
   activeTab,
   onTabChange,
 }: Props) {
+  const {
+    colors,
+    spacing,
+    fontSizes,
+    buttonText,
+    largeText,
+  } = useAppTheme();
+
+  const styles = StyleSheet.create({
+    container: {
+      flexDirection: "row",
+      backgroundColor: colors.surface,
+      borderTopWidth: 1,
+      borderTopColor: colors.border,
+      paddingHorizontal: spacing.small,
+      paddingVertical: spacing.small,
+      gap: 6,
+    },
+
+    tab: {
+      flex: 1,
+      minHeight: largeText ? 76 : 64,
+      alignItems: "center",
+      justifyContent: "center",
+      paddingVertical: 8,
+      paddingHorizontal: 4,
+      borderRadius: 8,
+    },
+
+    selectedTab: {
+      backgroundColor: colors.primary,
+    },
+
+    icon: {
+      fontSize: largeText ? 32 : 26,
+      color: colors.secondaryText,
+      marginBottom: 4,
+    },
+
+    label: {
+      fontSize: fontSizes.small,
+      fontWeight: "bold",
+      color: colors.secondaryText,
+      textAlign: "center",
+    },
+
+    selectedText: {
+      color: buttonText,
+    },
+  });
+
   return (
-    <View style={styles.container}>
+    <View
+      style={styles.container}
+      accessibilityRole="tablist"
+    >
       {tabs.map((tab) => {
         const selected = activeTab === tab.id;
 
@@ -88,46 +137,3 @@ export default function BottomNavigation({
     </View>
   );
 }
-
-const styles = StyleSheet.create({
-  container: {
-    flexDirection: "row",
-    backgroundColor: colors.surface,
-    borderTopWidth: 1,
-    borderTopColor: colors.border,
-    paddingHorizontal: spacing.small,
-    paddingVertical: spacing.small,
-    gap: 6,
-  },
-
-  tab: {
-    flex: 1,
-    minHeight: 64,
-    alignItems: "center",
-    justifyContent: "center",
-    paddingVertical: 8,
-    paddingHorizontal: 4,
-    borderRadius: 8,
-  },
-
-  selectedTab: {
-    backgroundColor: colors.primary,
-  },
-
-  icon: {
-    fontSize: 26,
-    color: colors.secondaryText,
-    marginBottom: 4,
-  },
-
-  label: {
-    fontSize: fontSizes.small,
-    fontWeight: "bold",
-    color: colors.secondaryText,
-    textAlign: "center",
-  },
-
-  selectedText: {
-    color: "#FFFFFF",
-  },
-});

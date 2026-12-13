@@ -1,4 +1,3 @@
-
 import {
   View,
   Text,
@@ -11,7 +10,7 @@ import { Image } from "expo-image";
 import { useState, useEffect } from "react";
 
 import { Artwork } from "../types/artwork";
-import { colors, spacing, fontSizes } from "../theme/theme";
+import { useAppTheme } from "../hooks/useAppTheme";
 
 interface Props {
   artwork: Artwork;
@@ -22,6 +21,17 @@ export default function ArtworkCard({
   artwork,
   onPress,
 }: Props) {
+  const {
+    colors,
+    spacing,
+    fontSizes,
+    largeText,
+    highContrast,
+    successText,
+    successBackground,
+    successBorder,
+  } = useAppTheme();
+
   const artist =
     artwork.creators?.[0]?.description ||
     "Unknown artist";
@@ -42,13 +52,105 @@ export default function ArtworkCard({
     setImageError(false);
   }, [imageUrl]);
 
+  const styles = StyleSheet.create({
+    card: {
+      flexDirection: largeText ? "column" : "row",
+      alignItems: largeText ? "stretch" : "center",
+      backgroundColor: colors.surface,
+      padding: spacing.small,
+      marginBottom: spacing.medium,
+      borderRadius: 10,
+      borderWidth: highContrast ? 2 : 1,
+      borderColor: colors.border,
+      minHeight: 120,
+    },
+
+    imageContainer: {
+      width: largeText ? "100%" : 100,
+      height: largeText ? 180 : 110,
+      borderRadius: 6,
+      overflow: "hidden",
+      backgroundColor: colors.background,
+    },
+
+    image: {
+      width: "100%",
+      height: "100%",
+    },
+
+    loadingOverlay: {
+      position: "absolute",
+      top: 0,
+      bottom: 0,
+      left: 0,
+      right: 0,
+      justifyContent: "center",
+      alignItems: "center",
+    },
+
+    placeholder: {
+      width: largeText ? "100%" : 100,
+      minHeight: largeText ? 180 : 110,
+      justifyContent: "center",
+      alignItems: "center",
+      backgroundColor: colors.surface,
+      borderWidth: 1,
+      borderColor: colors.border,
+      borderRadius: 6,
+      padding: spacing.small,
+    },
+
+    placeholderText: {
+      fontSize: fontSizes.small,
+      color: colors.text,
+      textAlign: "center",
+    },
+
+    information: {
+      flex: largeText ? 0 : 1,
+      marginLeft: largeText ? 0 : spacing.medium,
+      marginTop: largeText ? spacing.medium : 0,
+    },
+
+    title: {
+      fontSize: fontSizes.subtitle,
+      fontWeight: "bold",
+      color: colors.text,
+      marginBottom: 6,
+    },
+
+    artist: {
+      fontSize: fontSizes.small,
+      color: colors.secondaryText,
+      marginBottom: 4,
+    },
+
+    offlineBadge: {
+      alignSelf: "flex-start",
+      maxWidth: "100%",
+      backgroundColor: successBackground,
+      borderColor: successBorder,
+      borderWidth: 1,
+      borderRadius: 6,
+      paddingHorizontal: 8,
+      paddingVertical: 5,
+      marginTop: 6,
+    },
+
+    offlineText: {
+      color: successText,
+      fontSize: fontSizes.small,
+      fontWeight: "bold",
+    },
+  });
+
   return (
     <Pressable
       style={styles.card}
       onPress={onPress}
       accessibilityRole="button"
       accessibilityLabel={`${title}, ${artist}${
-        availableOffline
+        availableOffline && !imageError
           ? ", image available offline"
           : ""
       }`}
@@ -115,89 +217,3 @@ export default function ArtworkCard({
     </Pressable>
   );
 }
-
-const styles = StyleSheet.create({
-  card: {
-    flexDirection: "row",
-    alignItems: "center",
-    backgroundColor: colors.surface,
-    padding: spacing.small,
-    marginBottom: spacing.medium,
-    borderRadius: 10,
-    borderWidth: 1,
-    borderColor: colors.border,
-    minHeight: 120,
-  },
-
-  imageContainer: {
-    width: 100,
-    height: 110,
-    borderRadius: 6,
-    overflow: "hidden",
-    backgroundColor: colors.background,
-  },
-
-  image: {
-    width: "100%",
-    height: "100%",
-  },
-
-  loadingOverlay: {
-    position: "absolute",
-    top: 0,
-    bottom: 0,
-    left: 0,
-    right: 0,
-    justifyContent: "center",
-    alignItems: "center",
-  },
-
-  placeholder: {
-    width: 100,
-    height: 110,
-    justifyContent: "center",
-    alignItems: "center",
-    backgroundColor: colors.border,
-    borderRadius: 6,
-    padding: 5,
-  },
-
-  placeholderText: {
-    fontSize: fontSizes.small,
-    color: colors.text,
-    textAlign: "center",
-  },
-
-  information: {
-    flex: 1,
-    marginLeft: spacing.medium,
-  },
-
-  title: {
-    fontSize: fontSizes.subtitle,
-    fontWeight: "bold",
-    color: colors.text,
-    marginBottom: 6,
-  },
-
-  artist: {
-    fontSize: fontSizes.small,
-    color: colors.secondaryText,
-    marginBottom: 4,
-  },
-
-  offlineBadge: {
-    alignSelf: "flex-start",
-    backgroundColor: "#DCFCE7",
-    borderRadius: 6,
-    paddingHorizontal: 8,
-    paddingVertical: 5,
-    marginTop: 6,
-  },
-
-  offlineText: {
-    color: "#166534",
-    fontSize: fontSizes.small,
-    fontWeight: "bold",
-  },
-});
