@@ -44,6 +44,7 @@ export default function SearchScreen({
     searched,
     hasMore,
     search,
+    retry,
     loadMore,
   } = useArtworkSearch();
 
@@ -214,7 +215,7 @@ export default function SearchScreen({
 
           <Pressable
             style={styles.button}
-            onPress={search}
+            onPress={retry}
             accessibilityRole="button"
             accessibilityLabel="Retry artwork search"
           >

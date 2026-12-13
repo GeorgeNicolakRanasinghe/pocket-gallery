@@ -16,6 +16,7 @@ export function useArtworkSearch() {
   const [searched, setSearched] = useState(false);
 
   const activeQuery = useRef("");
+  const failedOffset = useRef<number | null>(null);
   const controller = useRef<AbortController | null>(null);
 
   useEffect(() => {
@@ -30,6 +31,7 @@ export function useArtworkSearch() {
 
     const request = new AbortController();
     controller.current = request;
+    failedOffset.current = null;
 
     setLoading(true);
     setError(null);
@@ -64,6 +66,7 @@ export function useArtworkSearch() {
       setHasMore(nextOffset < result.info.total && result.data.length > 0);
     } catch {
       if (!request.signal.aborted) {
+        failedOffset.current = skip;
         setError(
           "Unable to load artworks. Check your connection and try again."
         );
@@ -80,6 +83,7 @@ export function useArtworkSearch() {
 
     if (!value) {
       controller.current?.abort();
+      failedOffset.current = null;
       setLoading(false);
       setError("Please enter a search keyword.");
       return;
@@ -87,6 +91,15 @@ export function useArtworkSearch() {
 
     activeQuery.current = value;
     loadArtworks(value, 0);
+  }
+
+  function retry() {
+    const skip = failedOffset.current;
+    if (skip === null || query.trim() !== activeQuery.current) {
+      search();
+      return;
+    }
+    void loadArtworks(activeQuery.current, skip);
   }
 
   function loadMore() {
@@ -105,6 +118,7 @@ export function useArtworkSearch() {
     searched,
     hasMore,
     search,
+    retry,
     loadMore,
   };
 }

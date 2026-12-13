@@ -1,10 +1,5 @@
 
-import {
-  useState,
-  useEffect,
-  useCallback,
-  useRef,
-} from "react";
+import { useState, useEffect } from "react";
 
 import { getFavorites } from "../db/favoritesRepository";
 import { Artwork } from "../types/artwork";
@@ -15,58 +10,44 @@ export function useFavorites(active: boolean) {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
-  const requestId = useRef(0);
+  const [refresh, setRefresh] = useState(0);
 
-  const loadFavorites = useCallback(async () => {
-    const currentRequest = ++requestId.current;
-
+  function loadFavorites() {
     setLoading(true);
     setError(null);
-
-    try {
-      const records = await getFavorites();
-
-      const savedArtworks = records.map(record => {
-        const artwork = JSON.parse(
-          record.artworkData
-        ) as Artwork;
-
-        return {
-          ...artwork,
-
-          localImageUri: localImageExists(
-            record.localImageUri
-          )
-            ? record.localImageUri
-            : null,
-        };
-      });
-
-      if (currentRequest === requestId.current) {
-        setArtworks(savedArtworks);
-      }
-    } catch {
-      if (currentRequest === requestId.current) {
-        setError(
-          "Unable to load saved artworks. Please try again."
-        );
-      }
-    } finally {
-      if (currentRequest === requestId.current) {
-        setLoading(false);
-      }
-    }
-  }, []);
+    setRefresh(value => value + 1);
+  }
 
   useEffect(() => {
-    if (active) {
-      void loadFavorites();
-    }
+    if (!active) return;
+    let cancelled = false;
+    getFavorites()
+      .then(records => {
+        if (cancelled) return;
+        const savedArtworks = records.map(record => {
+          const artwork = JSON.parse(record.artworkData) as Artwork;
+          return {
+            ...artwork,
+            localImageUri: localImageExists(record.localImageUri)
+              ? record.localImageUri
+              : null,
+          };
+        });
+
+        setError(null);
+        setArtworks(savedArtworks);
+      })
+      .catch(() => {
+        if (!cancelled) setError("Unable to load saved artworks. Please try again.");
+      })
+      .finally(() => {
+        if (!cancelled) setLoading(false);
+      });
 
     return () => {
-      requestId.current++;
+      cancelled = true;
     };
-  }, [active, loadFavorites]);
+  }, [active, refresh]);
 
   return {
     artworks,

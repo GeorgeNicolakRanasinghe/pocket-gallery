@@ -57,30 +57,28 @@ export function SettingsProvider({
 
   const actionLock = useRef(false);
 
-  async function reloadSettings() {
-    if (actionLock.current) return;
-
-    actionLock.current = true;
-
+  function reloadSettings() {
+    if (actionLock.current) return Promise.resolve();
     setLoading(true);
     setError(null);
+    return readSettings();
+  }
 
-    try {
-      const storedSettings = await loadSettings();
-
-      setSettings(storedSettings);
-    } catch {
-      setError(
-        "Unable to load preferences. Please retry or reset settings."
-      );
-    } finally {
-      actionLock.current = false;
-      setLoading(false);
-    }
+  function readSettings() {
+    actionLock.current = true;
+    return loadSettings()
+      .then(setSettings)
+      .catch(() => {
+        setError("Unable to load preferences. Please retry or reset settings.");
+      })
+      .finally(() => {
+        actionLock.current = false;
+        setLoading(false);
+      });
   }
 
   useEffect(() => {
-    void reloadSettings();
+    if (!actionLock.current) void readSettings();
   }, []);
 
   async function updateSetting(

@@ -22,7 +22,16 @@ export async function searchArtworks(
     throw new Error("Unable to load artworks. Please try again.");
   }
 
-  return response.json();
+  const result: ArtworkResponse = await response.json();
+  if (
+    !Array.isArray(result?.data) ||
+    !Number.isSafeInteger(result.info?.total) ||
+    result.info.total < 0 ||
+    result.data.some(artwork => !Number.isSafeInteger(artwork?.id))
+  ) {
+    throw new Error("Invalid artwork search response.");
+  }
+  return result;
 }
 
 export async function getArtworkById(

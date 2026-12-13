@@ -1,13 +1,11 @@
 import { useState, useEffect } from "react";
 
 import {
-  SafeAreaView,
   StyleSheet,
-  Platform,
   View,
   BackHandler,
-  StatusBar as NativeStatusBar,
 } from "react-native";
+import { SafeAreaProvider, SafeAreaView } from "react-native-safe-area-context";
 
 import { StatusBar } from "expo-status-bar";
 
@@ -175,20 +173,17 @@ function GalleryApp() {
 
 export default function App() {
   return (
-    <SettingsProvider>
-      <GalleryApp />
-    </SettingsProvider>
+    <SafeAreaProvider>
+      <SettingsProvider>
+        <GalleryApp />
+      </SettingsProvider>
+    </SafeAreaProvider>
   );
 }
 
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-
-    paddingTop:
-      Platform.OS === "android"
-        ? NativeStatusBar.currentHeight || 0
-        : 0,
   },
 
   screen: {

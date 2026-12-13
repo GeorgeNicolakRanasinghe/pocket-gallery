@@ -61,7 +61,7 @@ export async function saveFavorite(
 }
 
 export async function removeFavorite(id: number) {
-  const result = await db
+  const [record] = await db
     .select()
     .from(favorites)
     .where(eq(favorites.id, id))
@@ -71,8 +71,8 @@ export async function removeFavorite(id: number) {
     .delete(favorites)
     .where(eq(favorites.id, id));
 
-  if (result.length > 0) {
-    deleteArtworkImage(result[0].localImageUri);
+  if (record) {
+    deleteArtworkImage(record.localImageUri);
   }
 }
 
@@ -98,17 +98,15 @@ export async function isFavorite(
 export async function getFavoriteArtwork(
   id: number
 ): Promise<Artwork | null> {
-  const result = await db
+  const [record] = await db
     .select()
     .from(favorites)
     .where(eq(favorites.id, id))
     .limit(1);
 
-  if (result.length === 0) {
+  if (!record) {
     return null;
   }
-
-  const record = result[0];
 
   const artwork = JSON.parse(
     record.artworkData
