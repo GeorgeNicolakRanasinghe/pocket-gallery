@@ -1,5 +1,5 @@
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { StatusBar } from "expo-status-bar";
 
 import {
@@ -8,20 +8,32 @@ import {
   Platform,
   View,
   BackHandler,
+  StatusBar as NativeStatusBar,
 } from "react-native";
 
-import { useEffect } from "react";
-import { StatusBar as NativeStatusBar } from "react-native";
-
 import SearchScreen from "./screens/SearchScreen";
+import SavedScreen from "./screens/SavedScreen";
 import ArtworkDetailScreen from "./screens/ArtworkDetailScreen";
+
+import BottomNavigation, {
+  Tab,
+} from "./components/BottomNavigation";
 
 import { Artwork } from "./types/artwork";
 import { colors } from "./theme/theme";
 
 export default function App() {
+  const [activeTab, setActiveTab] =
+    useState<Tab>("search");
+
   const [selectedArtwork, setSelectedArtwork] =
     useState<Artwork | null>(null);
+
+  const searchVisible =
+    activeTab === "search" && !selectedArtwork;
+
+  const savedVisible =
+    activeTab === "saved" && !selectedArtwork;
 
   useEffect(() => {
     const subscription = BackHandler.addEventListener(
@@ -32,12 +44,17 @@ export default function App() {
           return true;
         }
 
+        if (activeTab === "saved") {
+          setActiveTab("search");
+          return true;
+        }
+
         return false;
       }
     );
 
     return () => subscription.remove();
-  }, [selectedArtwork]);
+  }, [selectedArtwork, activeTab]);
 
   return (
     <SafeAreaView style={styles.container}>
@@ -46,17 +63,36 @@ export default function App() {
       <View
         style={[
           styles.screen,
-          selectedArtwork ? styles.hidden : null,
+          !searchVisible && styles.hidden,
         ]}
-        accessibilityElementsHidden={!!selectedArtwork}
+        accessibilityElementsHidden={!searchVisible}
         importantForAccessibility={
-          selectedArtwork
-            ? "no-hide-descendants"
-            : "auto"
+          searchVisible
+            ? "auto"
+            : "no-hide-descendants"
         }
       >
         <SearchScreen
           onArtworkPress={setSelectedArtwork}
+        />
+      </View>
+
+      <View
+        style={[
+          styles.screen,
+          !savedVisible && styles.hidden,
+        ]}
+        accessibilityElementsHidden={!savedVisible}
+        importantForAccessibility={
+          savedVisible
+            ? "auto"
+            : "no-hide-descendants"
+        }
+      >
+        <SavedScreen
+          active={savedVisible}
+          onArtworkPress={setSelectedArtwork}
+          onSearchPress={() => setActiveTab("search")}
         />
       </View>
 
@@ -65,6 +101,18 @@ export default function App() {
           key={selectedArtwork.id}
           artwork={selectedArtwork}
           onBack={() => setSelectedArtwork(null)}
+          backLabel={
+            activeTab === "saved"
+              ? "Saved artworks"
+              : "Search"
+          }
+        />
+      )}
+
+      {!selectedArtwork && (
+        <BottomNavigation
+          activeTab={activeTab}
+          onTabChange={setActiveTab}
         />
       )}
     </SafeAreaView>

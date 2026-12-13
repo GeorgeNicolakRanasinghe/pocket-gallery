@@ -19,11 +19,13 @@ import { colors, spacing, fontSizes } from "../theme/theme";
 interface Props {
   artwork: Artwork;
   onBack: () => void;
+  backLabel?: string;
 }
 
 export default function ArtworkDetailScreen({
   artwork,
   onBack,
+  backLabel = "Search",
 }: Props) {
   const [loading, setLoading] = useState(true);
   const [imageError, setImageError] = useState(false);
@@ -75,11 +77,13 @@ export default function ArtworkDetailScreen({
       <Pressable
         style={styles.backButton}
         onPress={onBack}
+        disabled={busy}
         accessibilityRole="button"
-        accessibilityLabel="Back to search results"
+        accessibilityLabel={`Back to ${backLabel}`}
+        accessibilityState={{ disabled: busy }}
       >
         <Text style={styles.backText}>
-          ← Back to search
+          ← Back to {backLabel}
         </Text>
       </Pressable>
 
@@ -122,6 +126,7 @@ export default function ArtworkDetailScreen({
                   size="large"
                   color={colors.primary}
                 />
+
                 <Text style={styles.body}>
                   Loading image...
                 </Text>
@@ -227,6 +232,8 @@ export default function ArtworkDetailScreen({
           )}
         </View>
 
+        {/* Artwork information */}
+
         <View style={styles.section}>
           <Text style={styles.sectionTitle}>
             Artwork information
@@ -252,6 +259,8 @@ export default function ArtworkDetailScreen({
               : "Culture unknown"}
           </Text>
         </View>
+
+        {/* Artwork description */}
 
         <View style={styles.section}>
           <Text style={styles.sectionTitle}>
@@ -298,6 +307,7 @@ const styles = StyleSheet.create({
     color: "#FFFFFF",
     fontSize: fontSizes.body,
     fontWeight: "bold",
+    textAlign: "center",
   },
 
   title: {
